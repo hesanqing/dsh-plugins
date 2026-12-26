@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="gsbStar270de532" x1="11" y1="4" x2="25" y2="20" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD470" />
+      <stop offset="1" stop-color="#F2A21F" />
+    </linearGradient>
+    <linearGradient id="gsbBars270de532" x1="6" y1="33" x2="30" y2="23" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8FB7FF" />
+      <stop offset="1" stop-color="#4C7FE8" />
+    </linearGradient>
+  </defs>
+  <rect x="6" y="28.5" width="6" height="4.5" rx="2" fill="url(#gsbBars270de532)" opacity="0.55" />
+  <rect x="15" y="26" width="6" height="7" rx="2" fill="url(#gsbBars270de532)" opacity="0.78" />
+  <rect x="24" y="23" width="6" height="10" rx="2" fill="url(#gsbBars270de532)" />
+  <path d="M18 3.2L20.47 9.2L26.94 9.7L21.99 13.9L23.53 20.2L18 16.8L12.48 20.2L14.01 13.9L9.06 9.7L15.53 9.2Z" fill="url(#gsbStar270de532)" stroke="url(#gsbStar270de532)" stroke-width="1.4" stroke-linejoin="round" />
+</svg>

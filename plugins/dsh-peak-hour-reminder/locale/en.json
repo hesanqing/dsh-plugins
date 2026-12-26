@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Peak-hour reminder",
+    "description": "Shows a small, customizable reminder at the top of the page after the first message sent during DeepSeek peak hours each day, noting that the current token price is twice the off-peak rate. Turn it on or off, edit its text, or reset today's reminder in Settings → Peak-hour reminder."
+  }
+}

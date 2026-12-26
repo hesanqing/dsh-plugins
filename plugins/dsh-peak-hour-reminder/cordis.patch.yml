@@ -1,0 +1,3 @@
+- insert:
+    - id: peak-hour-reminder
+      name: '@local/peak-hour-reminder'

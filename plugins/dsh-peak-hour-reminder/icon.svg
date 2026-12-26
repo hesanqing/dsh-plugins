@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="dshPhrClockRing" x1="7" y1="7" x2="29" y2="31" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFC766"/>
+      <stop offset="1" stop-color="#F08A24"/>
+    </linearGradient>
+  </defs>
+  <path d="M12.1 8.6 9.1 5.3M23.9 8.6l3-3.3" stroke="#D9902D" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M11.9 29.3 10.1 31.5M24.1 29.3l1.8 2.2" stroke="#D9902D" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="18" cy="19" r="11.2" fill="#FFF4D9" stroke="url(#dshPhrClockRing)" stroke-width="2.4"/>
+  <path d="M18 12.3V19l4.9 2.9" stroke="#24436C" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="18" cy="19" r="2.1" fill="#F2A21F"/>
+</svg>

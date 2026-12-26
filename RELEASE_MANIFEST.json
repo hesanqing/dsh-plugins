@@ -1,0 +1,244 @@
+{
+  "schema": 1,
+  "release": "hesanqing/dsh-plugins",
+  "releaseDate": "2026-12-26",
+  "timezone": "Asia/Shanghai",
+  "author": "hesanqing (禾三青)",
+  "license": "MIT",
+  "testedWith": "DeepSeek Harness Desktop 0.3.0-rc.4 on Windows",
+  "plugins": [
+    {
+      "directory": "plugins/dsh-token-usage",
+      "version": "1.1.0"
+    },
+    {
+      "directory": "plugins/dsh-github-star-boards",
+      "version": "2.2.0"
+    },
+    {
+      "directory": "plugins/dsh-bigfatfish-skill-console",
+      "version": "1.0.0"
+    },
+    {
+      "directory": "plugins/dsh-peak-hour-reminder",
+      "version": "1.0.0"
+    }
+  ],
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 68,
+      "sha256": "a9229ab303b2d7d27a3d393871bdc6bb07e57d3ab9e948d5de70a1dbd56d12dd"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1078,
+      "sha256": "a6d1f388e96e56affcb1135125d7aff6b0e3e906daa54412382c1b15437fe7c9"
+    },
+    {
+      "path": "plugins/dsh-bigfatfish-skill-console/client.js",
+      "bytes": 55643,
+      "sha256": "c6c540a70f8da89a8dcec8e76ed5d37c74cae9cc543c2645d0e6a760b7f9ddf5"
+    },
+    {
+      "path": "plugins/dsh-bigfatfish-skill-console/cordis.patch.yml",
+      "bytes": 154,
+      "sha256": "1ff8e25e926dace33da240a4d71fa2c1aa7283c02f3610309ffd05efdb1cfa2f"
+    },
+    {
+      "path": "plugins/dsh-bigfatfish-skill-console/icon.svg",
+      "bytes": 1268,
+      "sha256": "20422fe812e232323702a44dd5f17e2f79c70b6c89276b991b9b793202615087"
+    },
+    {
+      "path": "plugins/dsh-bigfatfish-skill-console/index.js",
+      "bytes": 457,
+      "sha256": "1865057f5e87fc44ac2a8409b2300447b2cd46f591e01f4633320ef734ab1dfa"
+    },
+    {
+      "path": "plugins/dsh-bigfatfish-skill-console/LICENSE",
+      "bytes": 1078,
+      "sha256": "a6d1f388e96e56affcb1135125d7aff6b0e3e906daa54412382c1b15437fe7c9"
+    },
+    {
+      "path": "plugins/dsh-bigfatfish-skill-console/locale/en.json",
+      "bytes": 1171,
+      "sha256": "937df56d568f14256aff6ca7c603df35361036074fdd91ec43b160b016f22af8"
+    },
+    {
+      "path": "plugins/dsh-bigfatfish-skill-console/locale/zh.json",
+      "bytes": 1050,
+      "sha256": "651548ecace4b01a417c701394d0faf81b36a94df3153438bbf26dacd68233a9"
+    },
+    {
+      "path": "plugins/dsh-bigfatfish-skill-console/package.json",
+      "bytes": 1048,
+      "sha256": "6d5f521b32845bc6cc7ab3ecb4f0cf8139ea537e2ada3e3fdbe7b081c81803d3"
+    },
+    {
+      "path": "plugins/dsh-bigfatfish-skill-console/README.md",
+      "bytes": 5439,
+      "sha256": "6ca8efa65d1cb1e2af51763d33f4508242cd756e20608bef435b878f21c12c20"
+    },
+    {
+      "path": "plugins/dsh-github-star-boards/catalog-global.json",
+      "bytes": 234,
+      "sha256": "ee80adeea62a18e68ed147fce72f6c927ed5732563375493c6c1e3411b9919d6"
+    },
+    {
+      "path": "plugins/dsh-github-star-boards/catalog.json",
+      "bytes": 266,
+      "sha256": "4ca3d5c96fe7ac86383c9773d9995d508bf39087ea42bbbaa610132db33785e3"
+    },
+    {
+      "path": "plugins/dsh-github-star-boards/client.js",
+      "bytes": 39116,
+      "sha256": "0b7b1c74d4d81adb11790143f4bfbb612a5150bb13a170e2738ef02fc1119222"
+    },
+    {
+      "path": "plugins/dsh-github-star-boards/cordis.patch.yml",
+      "bytes": 160,
+      "sha256": "f9c6226ebbcedccb2374761231c2fe868583831bae1455097189f08ae280203f"
+    },
+    {
+      "path": "plugins/dsh-github-star-boards/icon.svg",
+      "bytes": 1038,
+      "sha256": "d09933a5b951899830654a967e8eb98c7e0a892b5632a71e74ae0387cfb134dd"
+    },
+    {
+      "path": "plugins/dsh-github-star-boards/index.js",
+      "bytes": 12123,
+      "sha256": "47dba77d3765166bad35d9c272f78466850c9f156ee64acd8990ac6f2217eeb9"
+    },
+    {
+      "path": "plugins/dsh-github-star-boards/LICENSE",
+      "bytes": 1078,
+      "sha256": "a6d1f388e96e56affcb1135125d7aff6b0e3e906daa54412382c1b15437fe7c9"
+    },
+    {
+      "path": "plugins/dsh-github-star-boards/locale/en.json",
+      "bytes": 873,
+      "sha256": "98570f0a1df668cddb8e9601d706d7a66194e1659340d8c32407cdc8daea46da"
+    },
+    {
+      "path": "plugins/dsh-github-star-boards/locale/zh.json",
+      "bytes": 770,
+      "sha256": "f0e6b1cb5c84d80b66d141132686f92221fbecc26a42aa0531a2d11620a4f8f4"
+    },
+    {
+      "path": "plugins/dsh-github-star-boards/package.json",
+      "bytes": 1166,
+      "sha256": "15a36371ef152d1da8cec055f3bc7e4af37939501f1fd1d076cf268fac07fe7c"
+    },
+    {
+      "path": "plugins/dsh-github-star-boards/README.md",
+      "bytes": 2791,
+      "sha256": "ef7658d223aa78ca3f651f471b20bbb8dd13f494425ec0938114af7218d8feef"
+    },
+    {
+      "path": "plugins/dsh-peak-hour-reminder/client.js",
+      "bytes": 35677,
+      "sha256": "b3a9d5caf8da3ea8f5fff4fe60862138259f0af763b64679cc5cbe7b763dddea"
+    },
+    {
+      "path": "plugins/dsh-peak-hour-reminder/cordis.patch.yml",
+      "bytes": 79,
+      "sha256": "67c502dd5a2d6e607b1c1a18358875eede751a2b64ab5686d0a87e45584797ef"
+    },
+    {
+      "path": "plugins/dsh-peak-hour-reminder/icon.svg",
+      "bytes": 816,
+      "sha256": "9a9240b6d53232c80333b836207a6d348b983dca39a74c53ef7c01034d4bb4e5"
+    },
+    {
+      "path": "plugins/dsh-peak-hour-reminder/index.js",
+      "bytes": 259,
+      "sha256": "5d97ffe7dbfb62c455cd82c91614221e64b897e191839e505bcb80c85cec8543"
+    },
+    {
+      "path": "plugins/dsh-peak-hour-reminder/LICENSE",
+      "bytes": 1078,
+      "sha256": "a6d1f388e96e56affcb1135125d7aff6b0e3e906daa54412382c1b15437fe7c9"
+    },
+    {
+      "path": "plugins/dsh-peak-hour-reminder/locale/en.json",
+      "bytes": 362,
+      "sha256": "86a133c8cfe0e1267329f6c1c949887e5925ea0e9dd5b745107f841d378614b8"
+    },
+    {
+      "path": "plugins/dsh-peak-hour-reminder/locale/zh.json",
+      "bytes": 327,
+      "sha256": "e951d5cccace2aad7faeeef4f38229be4d81b66cb075d2839b6d74803e517f97"
+    },
+    {
+      "path": "plugins/dsh-peak-hour-reminder/package.json",
+      "bytes": 1107,
+      "sha256": "870cc0b40910fb592e24963b3a6845fed6eafd850fec8ee72c5c5722e3620241"
+    },
+    {
+      "path": "plugins/dsh-peak-hour-reminder/README.md",
+      "bytes": 5422,
+      "sha256": "d7b156cfaae3570d910b9b35e05d721cbf12073950bbb16b0b2a49f96ad3b630"
+    },
+    {
+      "path": "plugins/dsh-peak-hour-reminder/test/logic.test.mjs",
+      "bytes": 11194,
+      "sha256": "cce6ede919606f3328b5ca0753cb739ff81621b46a6ee0f2f8ccddbb387daa92"
+    },
+    {
+      "path": "plugins/dsh-token-usage/client.js",
+      "bytes": 51620,
+      "sha256": "28f90e2356c76e7109b945b16e3ecca19ea5f009c447aad94335852f0281c8a1"
+    },
+    {
+      "path": "plugins/dsh-token-usage/cordis.patch.yml",
+      "bytes": 154,
+      "sha256": "4bee59b0725f45c9441bca0818b9a55ada76439c7e3668f88a9bd19bc0e1ad29"
+    },
+    {
+      "path": "plugins/dsh-token-usage/icon.svg",
+      "bytes": 550,
+      "sha256": "6665130d524cfe808eae2a4a74767ccd1d4de39a9782372fd70aa88adc1ff9ec"
+    },
+    {
+      "path": "plugins/dsh-token-usage/index.js",
+      "bytes": 13108,
+      "sha256": "4d5e6e92d4b16187fe7c0584624ace099ea612ee193f574d266577fb63b18310"
+    },
+    {
+      "path": "plugins/dsh-token-usage/LICENSE",
+      "bytes": 1078,
+      "sha256": "a6d1f388e96e56affcb1135125d7aff6b0e3e906daa54412382c1b15437fe7c9"
+    },
+    {
+      "path": "plugins/dsh-token-usage/locale/en.json",
+      "bytes": 734,
+      "sha256": "7d5718cdd37d85f7cb0415145f2ec2245f45a0c40f0720a6b0e8d83990d1f9b2"
+    },
+    {
+      "path": "plugins/dsh-token-usage/locale/zh.json",
+      "bytes": 623,
+      "sha256": "a0f033719bb13dc087416a7f5a68263af2acd56221ba63bb74a26c1c1c175e42"
+    },
+    {
+      "path": "plugins/dsh-token-usage/package.json",
+      "bytes": 1055,
+      "sha256": "8fd0c24905a3a361d32925f3a45170618600633b160ed69f00dc802b0e448cfe"
+    },
+    {
+      "path": "plugins/dsh-token-usage/README.md",
+      "bytes": 2158,
+      "sha256": "2fd23bc1bfdc24f9f5a53f4347a23585134acce5b868ed002948fe1ad4ade6da"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3791,
+      "sha256": "ce3fd6f961779ff00b0cbceb4d655100c91f48cfe90a4e68cc08c2aa8623eec3"
+    },
+    {
+      "path": "RELEASE_AUDIT.md",
+      "bytes": 5474,
+      "sha256": "8c7caaacbd1559b04a6a2f0e9e770e5f27473bc1e2b1e5bf5de52ff3e83c3ed0"
+    }
+  ]
+}

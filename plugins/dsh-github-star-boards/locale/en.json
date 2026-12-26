@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "GitHub star board",
+    "description": "Adds a GitHub star board entry to the global panel list in the left sidebar and opens a standalone page that ranks DSH-related repositories by stars, showing each repository's name, description, last update time and GitHub link. The initial content is the 10-repository star snapshot from 2026-12-22; selecting Refresh at the top right of the page makes the local host read the public GitHub API and update stars, description and last update time for those 10 repositories. Read-only public data, no GitHub sign-in required; each refresh makes 10 requests, and unauthenticated GitHub requests are limited to 60 per hour per IP. The board only contains the 10 snapshot repositories and never adds new ones automatically; disabling or removing the plugin removes both the sidebar entry and the page."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Tokens and usage time",
+    "description": "Adds a permanently visible live usage panel in the left sidebar footer, directly above the account launcher. It totals the current session's tokens (including cache reads), shows the context window's used/total/remaining amounts and percentage, and shows how long the session has been in use. Enter a token budget or a unit price (¥ per million tokens) to estimate remaining turns, time, and approximate cost from the session's average rate; budget and price are saved in this browser's local storage. The panel only reads usage the running harness already records, adds no tools or model requests, and disappears when the plugin is disabled or removed."
+  }
+}

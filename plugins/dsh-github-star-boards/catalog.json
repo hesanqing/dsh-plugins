@@ -1,0 +1,8 @@
+{
+  "query": "topic:dsh-plugin dsh in:name,description",
+  "totalCount": 0,
+  "fetchedAt": null,
+  "generatedAt": null,
+  "source": "Empty release placeholder; click Refresh in the plugin to fetch public GitHub metadata into your own installation.",
+  "items": []
+}

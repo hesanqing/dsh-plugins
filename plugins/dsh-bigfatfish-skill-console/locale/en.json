@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Big Fish & Skill console",
+    "description": "Adds a Big Fish & Skill console entry to the global panel list in the left sidebar and opens a standalone page. The upper half shows the current Big Fat Fish count, display locations and running state for the dsh-pet desktop pet (including Sleeping), with one switch that starts exactly one fish or stops them all. Turning the switch on from the stopped state leaves one fish displayed, on the web page only, so the page and the desktop never show two at once; turning it off sets every fish to hidden. The switch only changes dsh-pet display settings and never adds or removes a pet. The lower half lists the user-invocable Skills available to the current session with each Skill’s name, purpose and when-to-use text; it supports search by name or purpose and a manual refresh. The Skill catalog is read-only: no Skill bodies are loaded and no Skill is modified. Without a session the page asks for one; when dsh-pet is not installed or enabled the upper half shows Not detected. Disabling or removing this plugin removes the entry and page without changing Big Fat Fish or Skill data."
+  }
+}
