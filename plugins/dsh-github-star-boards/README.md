@@ -1,4 +1,4 @@
-# GitHub 星榜与总榜
+# GitHub 双星榜 · DSH 星榜与全站总榜
 
 一个独立的 DeepSeek Harness 插件，在左侧栏增加两个全局页面：面向 DSH 相关仓库的 **GitHub 星榜**，以及面向全 GitHub 的 **GitHub 总榜**。每页显示 100 条，最多载入按星数排序的前 1,000 条。
 

@@ -9,12 +9,12 @@
 
 本次从 8 个本机自建/自制插件中筛选出 4 个适合公开的完整源码包：
 
-| 插件目录 | 原包名 | 版本 | 审核结论 |
-|---|---|---:|---|
-| `dsh-token-usage` | `@dsh-local/view-267890ed-72db-444b-bafb-86dd5a840441` | 1.1.0 | 收录；使用已安装的最新实现，无本机数据文件 |
-| `dsh-github-star-boards` | `@dsh-local/view-270de532-ac26-46a5-87f3-b653553a976a` | 2.2.0 | 收录代码；用空占位快照替换原机抓取的第三方列表 |
-| `dsh-bigfatfish-skill-console` | `@dsh-local/view-30898c8f-5afa-4c78-9739-2395eb6a74c9` | 1.0.0 | 收录；可选对接独立的 `dsh-pet`，不包含其代码 |
-| `dsh-peak-hour-reminder` | `@local/peak-hour-reminder` | 1.0.0 | 收录；包含原有纯逻辑测试 |
+| 公开目录 | 公开包名 | 原安装包名 | 公开版本 | 审核结论 |
+|---|---|---|---:|---|
+| `dsh-token-ledger` | `@hesanqing/dsh-token-ledger` | `@dsh-local/view-267890ed-72db-444b-bafb-86dd5a840441` | 1.2.0 | 收录；使用已安装的最新实现，无本机数据文件；公开命名与展示文案已更新 |
+| `dsh-github-star-boards` | `@hesanqing/dsh-github-star-boards` | `@dsh-local/view-270de532-ac26-46a5-87f3-b653553a976a` | 2.3.0 | 收录代码；用空占位快照替换原机抓取的第三方列表；公开命名与展示文案已更新 |
+| `dsh-pet-skill-console` | `@hesanqing/dsh-pet-skill-console` | `@dsh-local/view-30898c8f-5afa-4c78-9739-2395eb6a74c9` | 1.1.0 | 收录；可选对接独立的 `dsh-pet`，不包含其代码；公开命名与展示文案已更新 |
+| `dsh-peak-hour-reminder` | `@hesanqing/dsh-peak-hour-reminder` | `@local/peak-hour-reminder` | 1.1.0 | 收录；包含原有纯逻辑测试；公开命名与展示文案已更新 |
 
 暂不收录的类别及原因：
 
@@ -44,7 +44,9 @@
 
 ## 4. 版本说明与完整性验证
 
-- **代码来源**：BigfatFish/Skill 总控、高峰提醒与已安装并运行过的版本逐文件一致；Token 插件保留已安装版本的全部 JS 逻辑（新增每轮费用、本日曲线等已在本机实测），仅更新公开包的版本号、描述与 README；星榜插件代码与已审核版本一致，仅将两个大体积第三方数据快照替换为空占位。
+- **公开版命名更新**：为避免公开包继续使用本机安装生成的 UUID 名称，四个公开副本统一改为 `@hesanqing/…` 语义化包名；同步更新各自 `cordis.patch.yml` 的模块名、Client 模块注册 id、locale 命名空间和用户可见标题/说明。大肥鱼与 Skill 总控的公开产品名更新为「大肥鱼桌宠总控 × Skill 雷达」，Token 插件更新为「Token 账本 · 用量、费用与小时曲线」，星榜更新为「GitHub 双星榜 · DSH 星榜与全站总榜」，高峰提醒更新为「峰谷省流提醒 · DeepSeek 高峰时段」。
+- **兼容标识**：内部 RPC 通道、会话投影键、面板 id 与 localStorage 设置键保留原有稳定标识，仅作为功能/数据兼容键，不是密钥或设备信息；公开版为独立安装的新包，不覆盖已安装的 UUID 版本。
+- **代码来源**：BigfatFish/Skill 总控、高峰提醒与已安装并运行过的版本逻辑一致；Token 插件保留已安装版本的全部 JS 逻辑（新增每轮费用、本日曲线等已在本机实测），更新了公开包的版本号、名称、描述与 README；星榜插件代码与已审核版本一致，仅将两个大体积第三方数据快照替换为空占位。四个公开版均更新了本地化标题、简介与展示名称，没有改变业务逻辑。
 - **语法**：9 个 JS/MJS 文件 `node --check` 全部通过。
 - **单元测试**：高峰提醒 `node --test test/logic.test.mjs`：12 项通过，0 项失败。
 - **Host 冒烟测试**：四个包的 Host 导出均可加载；Token 导出计价与投影入口；星榜在无网络条件下读取空快照成功、owner 权限检查有效；BigFatFish 与高峰提醒 Host 注册正常。

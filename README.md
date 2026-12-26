@@ -1,41 +1,106 @@
-# hesanqing's DSH plugins
+# DSH Plugins by hesanqing · 禾三青
 
-由 **hesanqing（禾三青）** 编写并维护的 DeepSeek Harness（DSH）插件公开源码集合。这里只放适合公开分享的原创插件；每个子目录都是可独立安装的 DSH bundle，不包含开发者本机的运行配置、会话、密钥或个人数据。
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
+[![DSH Desktop](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.4-4d6bfe.svg)](https://github.com/deepseek-ai/deepseek-harness)
 
-## 插件
+**给 DeepSeek Harness 装上四件顺手的小工具：看清每一分 Token 花费、发现 GitHub 好项目、管理桌宠与 Skills、在峰谷价切换前收到提醒。**
 
-| 目录 | 用途 | 版本 | 许可 |
+原创、开源（MIT）、本地优先。每个插件独立可装，不捆绑第三方运行时，不上传个人数据。
+
+## 四个原创插件
+
+| 插件 | 一句话 | 版本 | 亮点 |
 |---|---|---:|---|
-| [`plugins/dsh-token-usage`](plugins/dsh-token-usage) | 侧栏 Token / 费用 / 本日 API 曲线；每条助手回复后追加该轮估算费用 | 1.1.0 | MIT |
-| [`plugins/dsh-github-star-boards`](plugins/dsh-github-star-boards) | GitHub 星榜与总榜；空快照起步，只在你点击刷新时联网，并把结果保存到本地 | 2.2.0 | MIT |
-| [`plugins/dsh-bigfatfish-skill-console`](plugins/dsh-bigfatfish-skill-console) | 大肥鱼桌宠总控开关 + 当前会话 Skill 库搜索，可独立移除 | 1.0.0 | MIT |
-| [`plugins/dsh-peak-hour-reminder`](plugins/dsh-peak-hour-reminder) | 每个高峰日首次发送消息后提醒一次；设置页可改文案/关闭；含纯逻辑测试 | 1.0.0 | MIT |
+| [Token 账本](plugins/dsh-token-ledger) | 把 DeepSeek Harness 的花费看清楚 | 1.2.0 | 侧栏余额 / 本会话与全部对话费用 / 本日费用；本日 API 小时曲线；**每条回复后面直接显示这一轮的估算费用** |
+| [GitHub 双星榜](plugins/dsh-github-star-boards) | 在 DSH 里逛 GitHub 高星项目 | 2.3.0 | 「DSH 星榜」发现生态插件，「总榜」浏览全站高星项目；每榜最多 1,000 条、100 条一页，手动刷新后离线可看 |
+| [大肥鱼桌宠总控 × Skill 雷达](plugins/dsh-pet-skill-console) | 一个页面管桌宠、找 Skill | 1.1.0 | 一个开关只留一只网页端大肥鱼或全部隐藏；搜索当前会话可调用的 Skills；未装 dsh-pet 也能单独用 Skill 库 |
+| [峰谷省流提醒](plugins/dsh-peak-hour-reminder) | 高峰期第一次发消息时提醒你省 Token | 1.1.0 | 每个高峰日只提醒一次：当前单价是空闲时段的 2 倍；文案可改、可预览、可关闭，纯本地运行 |
 
-`dsh-background-library` 已有独立仓库，不在本集合重复发布，避免同一项目出现两个分散版本。
+想先试一个？推荐从 **Token 账本** 开始：装完就能在侧栏看到今天的估算花费，每条已完成回复的「用量 … tok」旁还会多出「费用 ≈ ¥…」。
+
+> 背景库插件已有独立仓库，不在本集合重复发布，避免同一项目出现两个分散版本。
 
 ## 安装
 
-每个目录都是完整插件包：`package.json`、`cordis.patch.yml`、Host/Client 入口、locale、图标与 README 均在目录内，不需要运行构建脚本，也没有第三方 npm 运行时依赖。
+环境：**DeepSeek Harness Desktop `0.3.0-rc.4`（Windows 上验证）**。每个插件都是独立 DSH bundle，不需要运行构建脚本，也没有第三方 npm 依赖。
 
-- 使用 DSH 自带的本地 bundle/插件安装能力，指向需要的插件子目录；或者
-- 手动复制某个插件目录到你的 DSH profile 的 `created-plugins/<包标识目录>`，然后在插件管理中启用。
+### 在 DSH 插件管理里添加（推荐）
 
-本仓库的包名包含本机生成型标识（如 `@dsh-local/view-…`），这是插件的稳定身份，用于保留 RPC、存储域和恢复路径；**不是密钥或个人数据**。首次在别的机器使用时，建议先在独立 profile/测试环境验证。
+打开 DSH 的插件管理，点「添加插件」，按需粘贴对应的一行 Git 安装地址：
 
-## 兼容性
+```text
+# 1. Token 账本：看用量、费用、小时曲线与每轮回复费用
+git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.2.0&path:/plugins/dsh-token-ledger
 
-- 当前源码在本机的 **DeepSeek Harness Desktop `0.3.0-rc.4`（Windows）** 上开发或验证；各包 `engines.dsh` 声明 `^0.3.0-rc.4`。
-- Token 插件依赖 DSH 会话日志与若干内部 UI 槽位，GitHub 榜依赖 side-panel RPC 与 GitHub Search API；大肥鱼/Skill 总控在未安装或未启用桌宠时仍能显示并使用 Skill 库；高峰提醒不依赖其它第三方插件。
-- DSH 仍处于 RC 阶段，内部接口可能变动。更新 DSH 后若某个插件失效，请查看各子目录 README 的边界说明，不要直接认为是你的账号或数据损坏。
-- 本仓库是一次公开源码快照，不提供自动更新、后台常驻服务或兼容性保障承诺。
+# 2. GitHub 双星榜：DSH 星榜 + 全 GitHub 总榜
+git+https://github.com/hesanqing/dsh-plugins.git#github-star-boards-v2.3.0&path:/plugins/dsh-github-star-boards
+
+# 3. 大肥鱼桌宠总控 × Skill 雷达
+git+https://github.com/hesanqing/dsh-plugins.git#pet-skill-console-v1.1.0&path:/plugins/dsh-pet-skill-console
+
+# 4. 峰谷省流提醒
+git+https://github.com/hesanqing/dsh-plugins.git#peak-hour-reminder-v1.1.0&path:/plugins/dsh-peak-hour-reminder
+```
+
+四个插件可以同时安装，也可以只装其中一个；它们没有相互依赖。
+
+### 用 DSH CLI 安装
+
+```powershell
+dsh plugin --profile desktop add "git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.2.0&path:/plugins/dsh-token-ledger"
+```
+
+其他三个把 `#` 后面的标签和 `path` 换成上面对应的地址即可。PowerShell 里要用双引号包住整段地址，因为里面有 `&`。
+
+### 手动安装
+
+在上面的 Git 地址里下载对应标签的源码，或下载整个仓库后，把 `plugins/<插件目录>` 复制到你的 DSH profile 的 `created-plugins/<目录>`，再在插件管理里启用。每个插件目录都是完整包：`package.json`、`cordis.patch.yml`、Host/Client 入口、locale、图标、README 与 LICENSE 都在里面。
+
+- Git 安装地址固定到发布标签，版本可复现；升级到以后的新版本时，在插件管理里卸载旧版后重新安装新版即可。
+- 本仓库不提供自动更新，不启用 GitHub Actions，也不会在后台常驻运行。
+- 包名里的 `@hesanqing/...` 是正式公开包名；内部 RPC、存储键和会话投影键保留原有稳定标识用于兼容旧数据，不是密钥或个人数据。
+
+## 每个插件能做什么
+
+### Token 账本 · 用量、费用与小时曲线
+
+- 左侧栏底部常驻显示 DeepSeek 账号余额，以及本会话和全部对话的 Token、估算费用、本日费用。
+- 点「本日api曲线」打开按北京时间小时汇总的当日费用曲线，橙色区域标出工作日高峰时段。
+- 每条已完成的助手回复底部，在原生「用量 … tok」旁边追加「费用 ≈ ¥…」，按该轮每条模型调用的实际时间与模型（Flash / Pro）估算。
+- 本日数据在北京时间 00:00 自动切到新一天。余额不可用时仍显示本地费用。
+- 只读取本机会话日志，不调用模型、不调用外部 API、不上传数据。费用为估算值，实际以 DeepSeek 账单为准。
+
+### GitHub 双星榜 · DSH 星榜与全站总榜
+
+- 两个独立页面：**GitHub 星榜**检索 DSH 相关仓库，**GitHub 总榜**浏览全 GitHub 高星公共仓库。
+- 每榜最多 1,000 条、每页 100 条，按星数降序显示仓库名、星数、更新时间与 GitHub 链接；界面为中文，保留仓库原始简介。
+- 公开版从**空快照**起步，不附带第三方抓取结果。打开页面只读本机保存的数据；只有点击「刷新」才调用 GitHub 公开只读 Search API，成功后保存到自己的安装目录，失败保留上一次结果。
+- 不登录 GitHub、不点星、不修改仓库、不消耗 DeepSeek Token；未登录搜索接口有频率限制，一次完整刷新读取 10 页，遇到限流时 Host 会等待额度重置并有限重试。
+
+### 大肥鱼桌宠总控 × Skill 雷达
+
+- 上半区检测可选的 `dsh-pet` 桌宠：显示大肥鱼启用数量、位置和运行状态，一个开关只保留一只网页端大肥鱼或全部隐藏。只修改 dsh-pet 的显示设置，不新增、不删除宠物，也不修改其它设置。
+- 下半区列出当前会话可调用的 Skill：名称、用途和适用场景，可按名称或用途搜索、手动刷新。只读目录，不加载 Skill 正文，不执行或修改 Skill。
+- 未安装或未启用 `dsh-pet` 时上半区显示「未检测到」，下半区 Skill 库仍可使用。本仓库不包含 `dsh-pet` 的源码，也不属于其作者交付。
+
+### 峰谷省流提醒 · DeepSeek 高峰时段
+
+- 每个高峰日第一次发送消息被 Harness 接受后，在页面顶部弹出一次不抢焦点的提醒：当前 Token 单价是空闲时段的 2 倍。
+- 高峰按北京时间周一至周五 09:00–12:00、14:00–18:00 计算，排除已收录的 2026–2027 年中国法定节假日；2028 年及以后未公布年度暂按工作日判断。
+- 在「设置 → 峰谷省流提醒」可以开启/关闭、修改并预览文案（支持换行，最多 500 个字符）、恢复默认、查看今天是否已提醒或重置今天。
+- 文案、开关和今日记录只存在本机浏览器的 localStorage；不联网、不调用模型、不新增工具或后台任务。包含纯逻辑测试：`node --test test/logic.test.mjs`。
+
+## 兼容性与边界
+
+- 当前源码在 **DeepSeek Harness Desktop `0.3.0-rc.4`（Windows）** 上开发或验证；各包 `engines.dsh` 为 `^0.3.0-rc.4`。DSH 仍处于 RC 阶段，内部接口可能变化；更新 DSH 后如果某个插件失效，请先查看对应子目录的 README，不要直接认为账号或数据损坏。
+- Token 账本依赖 DSH 会话日志和若干 UI 槽位，每轮费用的追加还依赖原生用量按钮的 DOM；GitHub 双星榜依赖侧栏 RPC 与 GitHub Search API；大肥鱼总控依赖可选的 dsh-pet 路由；峰谷提醒不依赖其它第三方插件。
+- 本仓库为公开源码快照，不承诺长期自动维护或对所有 DSH 新版本兼容。各插件只声明对作者原创代码的 MIT 许可；DSH、React、dsh-pet、GitHub 数据等仍归各自权利人。
 
 ## 隐私与内容边界
 
-- **所有插件均不包含本机 Token、Cookie、账号、会话正文、私人便签、工作规划或用户配置备份。**
-- 星榜/总榜插件在公开仓库中只附**空占位快照**，不附带任何第三方仓库列表；运行后抓取并缓存到本地的公开元数据也不应随源码再次分发。
-- 大肥鱼/Skill 总控只调用 DSH 已有会话技能目录和可选的 `dsh-pet` 同源接口，不加载其他插件源码、不修改其他插件文件；`dsh-pet` 是独立第三方项目，不在本仓库中，也不属于本作者的交付物。
-- 本仓库不包含虚构创作成片、音频素材、安装包、模型、截图或个人笔记。许可证只覆盖本作者的原创代码；依赖的 DSH、第三方插件与 GitHub 数据仍归各自权利人。
+- **不包含**本机 Token、Cookie、账号密码、会话正文、私人便签、工作规划、个人配置或任何凭据。
+- 公开的 GitHub 双星榜只附空占位快照，不附带抓取到的第三方仓库清单。你刷新后写入自己安装目录的公开元数据是本地缓存，重新分发源码时请不要把它一起发布。
+- 插件不收集遥测。除 Token 账本读取本机会话日志、双星榜在手动刷新时请求 GitHub 外，其余功能只使用 DSH 已有接口，不访问外部服务。
+- 许可证只覆盖本作者的原创代码；使用、修改、再分发请保留 [MIT License](LICENSE) 和版权声明，软件按「现状」提供、不附带担保。
 
-## 许可
-
-除各目录另有说明外，本仓库原创代码采用 [MIT License](LICENSE)。你可以使用、修改、合并、发布和再分发，但需保留版权与许可声明；软件按“现状”提供，不附带担保。详见 [LICENSE](LICENSE) 与 [RELEASE_AUDIT.md](RELEASE_AUDIT.md)。
+发布与隐私审核记录：[RELEASE_AUDIT.md](RELEASE_AUDIT.md)；逐文件 SHA-256：[RELEASE_MANIFEST.json](RELEASE_MANIFEST.json)。

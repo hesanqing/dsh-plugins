@@ -1,6 +1,6 @@
 /* global window */
 /**
- * Client half of the "Token 与使用时长" sidebar plugin — compact form.
+ * Client half of the Token Ledger sidebar plugin.
  *
  * One small card in the left sidebar footer (immediately above the account
  * launcher): this session and all local conversations' cumulative tokens, a
@@ -9,13 +9,13 @@
  * session store, so it updates without model calls or any polling timer.
  */
 window.__ModuleLoader__.load({
-  id: '@dsh-local/view-267890ed-72db-444b-bafb-86dd5a840441',
+  id: '@hesanqing/dsh-token-ledger',
   factory(require) {
     const React = require('react')
     const h = React.createElement
     const { useCallback, useEffect, useRef, useState, useSyncExternalStore } = React
 
-    const NS = '@dsh-local/view-267890ed-72db-444b-bafb-86dd5a840441'
+    const NS = '@hesanqing/dsh-token-ledger'
     const SLOT_ID = NS + ':usage-panel'
     const P = 'dshv267'
     const COST_CHANNEL = '/dsh-usage-cost-267890ed'
@@ -53,7 +53,7 @@ window.__ModuleLoader__.load({
       'turnCost.hint': '本轮回复的费用估算：按本轮每次模型调用实际发生的时间和模型逐条计价，非官方账单，实际以扣费为准',
       'account.hint': '余额来自 DeepSeek 账号摘要；累计消费暂未接入',
       'account.remainingHint': '按本机历史平均花费估算，当前余额约可再用 {amount} token（不是官方额度承诺）',
-      'panel.title': 'Token 与使用时长',
+      'panel.title': 'Token 账本',
       'curve.button': '本日api曲线',
       'curve.title': '本日 API 费用曲线',
       'curve.total': '今日 {amount} · {calls} 次回复',
@@ -87,7 +87,7 @@ window.__ModuleLoader__.load({
       'turnCost.hint': 'Estimated cost of this completed turn: each model call is priced at its own recorded time and model. Not an official bill.',
       'account.hint': 'Balance comes from the DeepSeek account summary; cumulative spending is not wired yet',
       'account.remainingHint': 'At the local historical average cost, the current balance buys about {amount} tokens (not an official quota)',
-      'panel.title': 'Tokens and usage time',
+      'panel.title': 'Token Ledger',
       'curve.button': 'Today API curve',
       'curve.title': 'Today API cost curve',
       'curve.total': 'Today {amount} · {calls} replies',

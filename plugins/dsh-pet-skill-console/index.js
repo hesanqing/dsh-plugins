@@ -1,5 +1,5 @@
 /**
- * Host half of the "Big Fat Fish & Skill console" bundle.
+ * Host half of the Big Fish Control × Skill Radar bundle.
  *
  * The Client module owns everything the page renders. It reads the dsh-pet
  * configuration through dsh-pet's existing HTTP routes (the same read/write

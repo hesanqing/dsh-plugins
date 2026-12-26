@@ -1,8 +1,8 @@
 {
-  "name": "@dsh-local/view-30898c8f-5afa-4c78-9739-2395eb6a74c9",
-  "version": "1.0.0",
+  "name": "@hesanqing/dsh-pet-skill-console",
+  "version": "1.1.0",
   "private": true,
-  "description": "Big Fat Fish and Skill console: a left-sidebar global page with a one-switch dsh-pet control and a searchable Skill library for the current session.",
+  "description": "Big Fish Control × Skill Radar — a DSH sidebar page that controls the optional dsh-pet desktop pet with one switch and provides searchable access to the current session's Skill catalog. Optional dsh-pet integration; no third-party code bundled.",
   "type": "module",
   "license": "MIT",
   "engines": {

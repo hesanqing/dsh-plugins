@@ -1,4 +1,4 @@
-# 高峰时段提醒
+# 峰谷省流提醒 · DeepSeek 高峰时段
 
 在 DeepSeek 高峰时段发送消息时，每天第一次弹出一个小提醒：当前 Token 单价是空闲时段的 2 倍。文案可以自定义，功能也可以一键关闭。
 
@@ -10,7 +10,7 @@
    > 当前 Token 单价是空闲时段的 2 倍。
 
 2. 当天之后的发送不会再次弹出；到了下一个高峰日的第一次发送才会再次提醒。
-3. 打开 **设置 → 高峰提醒** 可以：
+3. 打开 **设置 → 峰谷省流提醒** 可以：
    - 开启或关闭提醒；
    - 修改并保存弹窗文案（支持换行，最多 500 个字符）；
    - 预览文案或恢复默认文案；
@@ -46,7 +46,7 @@
 
 ## English
 
-**Peak-hour reminder** shows a small, non-blocking toast at the top of DeepSeek Harness after your first message sent during DeepSeek peak hours each day. The default text is Chinese: “请注意哦，现在是高峰时间 ⏰ / 当前 Token 单价是空闲时段的 2 倍。” In **Settings → Peak-hour reminder** you can toggle it, edit and preview the text, restore the default, or reset today's reminder.
+**Peak-Hour Saver** shows a small, non-blocking toast at the top of DeepSeek Harness after your first message sent during DeepSeek peak hours each day. The default text is Chinese: “请注意哦，现在是高峰时间 ⏰ / 当前 Token 单价是空闲时段的 2 倍。” In **Settings → Peak-Hour Saver** you can toggle it, edit and preview the text, restore the default, or reset today's reminder.
 
 Peak hours are Beijing time (UTC+8), Monday–Friday 09:00–12:00 and 14:00–18:00, excluding Chinese public holidays listed in the State Council 2026 and 2027 schedules. Weekends and all other hours are off-peak. The toast stays until “Got it” is clicked and restores the previous keyboard focus after closing. The plugin adds no tools, model requests, session events, or network requests.
 

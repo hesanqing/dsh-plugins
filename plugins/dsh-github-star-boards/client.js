@@ -1,6 +1,6 @@
 /* global window */
 /**
- * Client half of the "GitHub 星榜" plugin.
+ * Client half of the GitHub Dual Star Boards plugin.
  *
  * Registers one additive entry in the left sidebar's global panel list
  * (`sidebar.panellist`) and its matching standalone page in the `main` slot.
@@ -10,13 +10,13 @@
  * Host to call GitHub and replace the saved snapshot.
  */
 window.__ModuleLoader__.load({
-  id: '@dsh-local/view-270de532-ac26-46a5-87f3-b653553a976a',
+  id: '@hesanqing/dsh-github-star-boards',
   factory(require) {
     const React = require('react')
     const h = React.createElement
     const { useCallback, useEffect, useRef, useState } = React
 
-    const NS = '@dsh-local/view-270de532-ac26-46a5-87f3-b653553a976a'
+    const NS = '@hesanqing/dsh-github-star-boards'
     const PANEL_ID = 'github-star-board-270de532'
     const GLOBAL_PANEL_ID = 'github-global-board-270de532'
     const RPC_CHANNEL = '/dsh-star-board-270de532'

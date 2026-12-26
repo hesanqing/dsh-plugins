@@ -1,0 +1,3 @@
+- insert:
+    - id: '@hesanqing/dsh-pet-skill-console:more-master'
+      name: '@hesanqing/dsh-pet-skill-console'

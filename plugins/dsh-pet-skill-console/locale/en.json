@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Big Fish Control × Skill Radar",
+    "description": "One sidebar page for your optional dsh-pet desktop pet and the current session's Skills. The upper section shows Big Fat Fish count, display locations and state, with one switch that leaves exactly one web-only fish or hides them all; it only changes display settings and never adds or removes pets. The lower section provides a read-only, searchable catalog of user-invocable Skills available in the current session, with manual refresh and no Skill execution or edits. No dsh-pet source is bundled and no model is called."
+  }
+}

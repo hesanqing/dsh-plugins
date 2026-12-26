@@ -1,8 +1,8 @@
 {
-  "name": "@local/peak-hour-reminder",
-  "version": "1.0.0",
+  "name": "@hesanqing/dsh-peak-hour-reminder",
+  "version": "1.1.0",
   "private": true,
-  "description": "A daily peak-hour reminder shown after the first message sent during DeepSeek peak hours.",
+  "description": "Peak-Hour Saver — a local-only DeepSeek Harness reminder after the first message sent during peak hours each day. Warns that tokens cost twice the off-peak rate, with customizable text, preview, disable and daily reset in Settings.",
   "type": "module",
   "license": "MIT",
   "engines": {

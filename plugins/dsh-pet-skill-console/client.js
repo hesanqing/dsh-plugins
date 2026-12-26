@@ -1,6 +1,6 @@
 /* global window, document */
 /**
- * Client half of the "Big Fat Fish & Skill console" bundle.
+ * Client half of the Big Fish Control × Skill Radar bundle.
  *
  * Registers one additive entry in the left sidebar's global panel list
  * (`sidebar.panellist`) and its matching standalone page in the `main` slot.
@@ -20,13 +20,13 @@
  * that dsh-pet itself owns.
  */
 window.__ModuleLoader__.load({
-  id: '@dsh-local/view-30898c8f-5afa-4c78-9739-2395eb6a74c9',
+  id: '@hesanqing/dsh-pet-skill-console',
   factory(require) {
     const React = require('react')
     const h = React.createElement
     const { useCallback, useEffect, useRef, useState } = React
 
-    const NS = '@dsh-local/view-30898c8f-5afa-4c78-9739-2395eb6a74c9'
+    const NS = '@hesanqing/dsh-pet-skill-console'
     const PANEL_ID = 'more-master-30898c8f'
     const SIDEBAR_ORDER = 40
     const PET_SEGMENT = '/dsh-pet-7340'
@@ -36,8 +36,8 @@ window.__ModuleLoader__.load({
     const MAX_SKILL_SEARCH_TERMS = 12
 
     const zh = {
-      panel: '大肥鱼与 Skill 总控',
-      title: '大肥鱼与 Skill 总控',
+      panel: '大肥鱼总控 × Skill 雷达',
+      title: '大肥鱼桌宠总控 × Skill 雷达',
       subtitle: '一只大肥鱼，清楚可控；一库 Skill，随查随用。',
       back: '返回对话',
       fishKicker: '桌宠总控',
@@ -94,8 +94,8 @@ window.__ModuleLoader__.load({
     }
 
     const en = {
-      panel: 'Big Fish & Skill console',
-      title: 'Big Fish & Skill console',
+      panel: 'Big Fish × Skill Radar',
+      title: 'Big Fish Control × Skill Radar',
       subtitle: 'One clear switch for Big Fat Fish, and one searchable library for every Skill.',
       back: 'Back to conversation',
       fishKicker: 'Desktop pet control',

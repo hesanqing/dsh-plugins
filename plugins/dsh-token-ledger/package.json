@@ -1,8 +1,8 @@
 {
-  "name": "@dsh-local/view-267890ed-72db-444b-bafb-86dd5a840441",
-  "version": "1.1.0",
+  "name": "@hesanqing/dsh-token-ledger",
+  "version": "1.2.0",
   "private": true,
-  "description": "DeepSeek Harness sidebar ledger for session and global token usage, estimated CNY cost, today's hourly API cost curve, and per-turn cost estimates.",
+  "description": "Token Ledger — a local-first DeepSeek Harness sidebar for session and global token usage, estimated CNY cost, today's hourly API cost curve, and per-reply turn costs. No telemetry, no model calls.",
   "type": "module",
   "license": "MIT",
   "engines": {

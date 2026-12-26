@@ -1,8 +1,8 @@
 {
-  "name": "@dsh-local/view-270de532-ac26-46a5-87f3-b653553a976a",
-  "version": "2.2.0",
+  "name": "@hesanqing/dsh-github-star-boards",
+  "version": "2.3.0",
   "private": true,
-  "description": "Two offline-first GitHub star boards for DSH-related repositories and the most-starred public repositories. Ships with empty local snapshots; only a manual Refresh calls the public GitHub Search API and saves up to 1,000 results per board in your own installation.",
+  "description": "GitHub Dual Star Boards — discover the DSH plugin ecosystem and the most-starred repositories across GitHub. Offline-first, up to 1,000 entries per board, 100 per page. Ships empty; only manual Refresh uses GitHub's read-only public Search API and saves results locally.",
   "type": "module",
   "license": "MIT",
   "engines": {

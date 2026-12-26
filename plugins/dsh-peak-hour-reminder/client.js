@@ -1,7 +1,7 @@
 (function (root) {
   'use strict'
 
-  const NS = '@local/peak-hour-reminder'
+  const NS = '@hesanqing/dsh-peak-hour-reminder'
   const SETTINGS_KEY = 'dsh.peak-hour-reminder.settings.v1'
   const LAST_SHOWN_KEY = 'dsh.peak-hour-reminder.lastShownDate.v1'
   const MAX_MESSAGE_LENGTH = 500
@@ -381,8 +381,8 @@
     'toast.dismiss': '知道了',
     'toast.dismissAria': '关闭高峰时段提醒',
     'toast.messageAria': '高峰时段提醒内容',
-    'settings.nav': '高峰提醒',
-    'settings.title': '高峰时段提醒',
+      'settings.nav': '峰谷省流提醒',
+      'settings.title': '峰谷省流提醒 · DeepSeek 高峰时段',
     'settings.desc': '每天第一次在 DeepSeek 高峰时段发送消息后，会显示一次小提醒。',
     'settings.toggleLabel': '开启高峰提醒',
     'settings.toggleHint': '关闭后不会弹出提醒，也不会写入今日提醒记录。',
@@ -417,8 +417,8 @@
     'toast.dismiss': 'Got it',
     'toast.dismissAria': 'Dismiss peak-hour reminder',
     'toast.messageAria': 'Peak-hour reminder message',
-    'settings.nav': 'Peak-hour reminder',
-    'settings.title': 'Peak-hour reminder',
+      'settings.nav': 'Peak-Hour Saver',
+      'settings.title': 'Peak-Hour Saver · DeepSeek price reminder',
     'settings.desc': 'Shows a small reminder on the first message sent during DeepSeek peak hours each day.',
     'settings.toggleLabel': 'Enable peak-hour reminder',
     'settings.toggleHint': 'When off, no reminder appears and today\'s reminder record is not updated.',

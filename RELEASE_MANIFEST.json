@@ -8,20 +8,44 @@
   "testedWith": "DeepSeek Harness Desktop 0.3.0-rc.4 on Windows",
   "plugins": [
     {
-      "directory": "plugins/dsh-token-usage",
-      "version": "1.1.0"
+      "directory": "plugins/dsh-token-ledger",
+      "package": "@hesanqing/dsh-token-ledger",
+      "version": "1.2.0",
+      "license": "MIT",
+      "titleZh": "Token 账本 · 用量、费用与小时曲线",
+      "titleEn": "Token Ledger · Usage, Cost & Hourly Curve",
+      "tag": "token-ledger-v1.2.0",
+      "installSpec": "git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.2.0&path:/plugins/dsh-token-ledger"
     },
     {
       "directory": "plugins/dsh-github-star-boards",
-      "version": "2.2.0"
+      "package": "@hesanqing/dsh-github-star-boards",
+      "version": "2.3.0",
+      "license": "MIT",
+      "titleZh": "GitHub 双星榜 · DSH 星榜与全站总榜",
+      "titleEn": "GitHub Dual Star Boards · DSH & Global Rankings",
+      "tag": "github-star-boards-v2.3.0",
+      "installSpec": "git+https://github.com/hesanqing/dsh-plugins.git#github-star-boards-v2.3.0&path:/plugins/dsh-github-star-boards"
     },
     {
-      "directory": "plugins/dsh-bigfatfish-skill-console",
-      "version": "1.0.0"
+      "directory": "plugins/dsh-pet-skill-console",
+      "package": "@hesanqing/dsh-pet-skill-console",
+      "version": "1.1.0",
+      "license": "MIT",
+      "titleZh": "大肥鱼桌宠总控 × Skill 雷达",
+      "titleEn": "Big Fish Control × Skill Radar",
+      "tag": "pet-skill-console-v1.1.0",
+      "installSpec": "git+https://github.com/hesanqing/dsh-plugins.git#pet-skill-console-v1.1.0&path:/plugins/dsh-pet-skill-console"
     },
     {
       "directory": "plugins/dsh-peak-hour-reminder",
-      "version": "1.0.0"
+      "package": "@hesanqing/dsh-peak-hour-reminder",
+      "version": "1.1.0",
+      "license": "MIT",
+      "titleZh": "峰谷省流提醒 · DeepSeek 高峰时段",
+      "titleEn": "Peak-Hour Saver · DeepSeek Price Reminder",
+      "tag": "peak-hour-reminder-v1.1.0",
+      "installSpec": "git+https://github.com/hesanqing/dsh-plugins.git#peak-hour-reminder-v1.1.0&path:/plugins/dsh-peak-hour-reminder"
     }
   ],
   "files": [
@@ -36,49 +60,24 @@
       "sha256": "a6d1f388e96e56affcb1135125d7aff6b0e3e906daa54412382c1b15437fe7c9"
     },
     {
-      "path": "plugins/dsh-bigfatfish-skill-console/client.js",
-      "bytes": 55643,
-      "sha256": "c6c540a70f8da89a8dcec8e76ed5d37c74cae9cc543c2645d0e6a760b7f9ddf5"
+      "path": "README.md",
+      "bytes": 8890,
+      "sha256": "271f125f43a7b6b7b29589cbbc84ea7f2e77637df7536e5054e7f871920b7313"
     },
     {
-      "path": "plugins/dsh-bigfatfish-skill-console/cordis.patch.yml",
-      "bytes": 154,
-      "sha256": "1ff8e25e926dace33da240a4d71fa2c1aa7283c02f3610309ffd05efdb1cfa2f"
+      "path": "RELEASE_AUDIT.md",
+      "bytes": 6768,
+      "sha256": "abf65f091cd4dcaf40df37e10e60bc63e7a6505424d4c2e3b47b9917bee580fc"
     },
     {
-      "path": "plugins/dsh-bigfatfish-skill-console/icon.svg",
-      "bytes": 1268,
-      "sha256": "20422fe812e232323702a44dd5f17e2f79c70b6c89276b991b9b793202615087"
-    },
-    {
-      "path": "plugins/dsh-bigfatfish-skill-console/index.js",
-      "bytes": 457,
-      "sha256": "1865057f5e87fc44ac2a8409b2300447b2cd46f591e01f4633320ef734ab1dfa"
-    },
-    {
-      "path": "plugins/dsh-bigfatfish-skill-console/LICENSE",
+      "path": "plugins/dsh-github-star-boards/LICENSE",
       "bytes": 1078,
       "sha256": "a6d1f388e96e56affcb1135125d7aff6b0e3e906daa54412382c1b15437fe7c9"
     },
     {
-      "path": "plugins/dsh-bigfatfish-skill-console/locale/en.json",
-      "bytes": 1171,
-      "sha256": "937df56d568f14256aff6ca7c603df35361036074fdd91ec43b160b016f22af8"
-    },
-    {
-      "path": "plugins/dsh-bigfatfish-skill-console/locale/zh.json",
-      "bytes": 1050,
-      "sha256": "651548ecace4b01a417c701394d0faf81b36a94df3153438bbf26dacd68233a9"
-    },
-    {
-      "path": "plugins/dsh-bigfatfish-skill-console/package.json",
-      "bytes": 1048,
-      "sha256": "6d5f521b32845bc6cc7ab3ecb4f0cf8139ea537e2ada3e3fdbe7b081c81803d3"
-    },
-    {
-      "path": "plugins/dsh-bigfatfish-skill-console/README.md",
-      "bytes": 5439,
-      "sha256": "6ca8efa65d1cb1e2af51763d33f4508242cd756e20608bef435b878f21c12c20"
+      "path": "plugins/dsh-github-star-boards/README.md",
+      "bytes": 2814,
+      "sha256": "101c6b32f28339581ca91316be70eb8f27688d7afb63803e6d9a2061ae1ee820"
     },
     {
       "path": "plugins/dsh-github-star-boards/catalog-global.json",
@@ -92,13 +91,13 @@
     },
     {
       "path": "plugins/dsh-github-star-boards/client.js",
-      "bytes": 39116,
-      "sha256": "0b7b1c74d4d81adb11790143f4bfbb612a5150bb13a170e2738ef02fc1119222"
+      "bytes": 39086,
+      "sha256": "a17a04f8b9dbdf2c141eb6664acf94c218fd96279aa7051357d90af3addfd9f6"
     },
     {
       "path": "plugins/dsh-github-star-boards/cordis.patch.yml",
-      "bytes": 160,
-      "sha256": "f9c6226ebbcedccb2374761231c2fe868583831bae1455097189f08ae280203f"
+      "bytes": 122,
+      "sha256": "2bccb35bfb01383de58a6c9778161aebaa33a40e1b2e4f0482f3308b8c9761fb"
     },
     {
       "path": "plugins/dsh-github-star-boards/icon.svg",
@@ -111,39 +110,39 @@
       "sha256": "47dba77d3765166bad35d9c272f78466850c9f156ee64acd8990ac6f2217eeb9"
     },
     {
-      "path": "plugins/dsh-github-star-boards/LICENSE",
+      "path": "plugins/dsh-github-star-boards/locale/en.json",
+      "bytes": 658,
+      "sha256": "2eb8feb1885ab12f44b0eb089b1208e24fc2f7b03cb88f9c1445548ffe3f3107"
+    },
+    {
+      "path": "plugins/dsh-github-star-boards/locale/zh.json",
+      "bytes": 637,
+      "sha256": "ff08cb729a7f192d20c943b1f8f28cce9e33dc4dc7031686ce664c3b1988fefd"
+    },
+    {
+      "path": "plugins/dsh-github-star-boards/package.json",
+      "bytes": 1155,
+      "sha256": "5b15482a98b3ffbae657f42125d2c9ce32b161befbd5d59132899c20e5f6557a"
+    },
+    {
+      "path": "plugins/dsh-peak-hour-reminder/LICENSE",
       "bytes": 1078,
       "sha256": "a6d1f388e96e56affcb1135125d7aff6b0e3e906daa54412382c1b15437fe7c9"
     },
     {
-      "path": "plugins/dsh-github-star-boards/locale/en.json",
-      "bytes": 873,
-      "sha256": "98570f0a1df668cddb8e9601d706d7a66194e1659340d8c32407cdc8daea46da"
-    },
-    {
-      "path": "plugins/dsh-github-star-boards/locale/zh.json",
-      "bytes": 770,
-      "sha256": "f0e6b1cb5c84d80b66d141132686f92221fbecc26a42aa0531a2d11620a4f8f4"
-    },
-    {
-      "path": "plugins/dsh-github-star-boards/package.json",
-      "bytes": 1166,
-      "sha256": "15a36371ef152d1da8cec055f3bc7e4af37939501f1fd1d076cf268fac07fe7c"
-    },
-    {
-      "path": "plugins/dsh-github-star-boards/README.md",
-      "bytes": 2791,
-      "sha256": "ef7658d223aa78ca3f651f471b20bbb8dd13f494425ec0938114af7218d8feef"
+      "path": "plugins/dsh-peak-hour-reminder/README.md",
+      "bytes": 5447,
+      "sha256": "0cdaff4c361d4903c23f9fbb3cef2d0bbc7b803b433eef5d7dc43b11d339751a"
     },
     {
       "path": "plugins/dsh-peak-hour-reminder/client.js",
-      "bytes": 35677,
-      "sha256": "b3a9d5caf8da3ea8f5fff4fe60862138259f0af763b64679cc5cbe7b763dddea"
+      "bytes": 35745,
+      "sha256": "a6ee0e125120ace1d84e4a96b712bba77c6c675b8e7662d86c46a02aefe5ad2a"
     },
     {
       "path": "plugins/dsh-peak-hour-reminder/cordis.patch.yml",
-      "bytes": 79,
-      "sha256": "67c502dd5a2d6e607b1c1a18358875eede751a2b64ab5686d0a87e45584797ef"
+      "bytes": 87,
+      "sha256": "352de19a8f789becdd02445d3f59fd5bab2944a9e49dc96a7fdae0b694593461"
     },
     {
       "path": "plugins/dsh-peak-hour-reminder/icon.svg",
@@ -156,29 +155,19 @@
       "sha256": "5d97ffe7dbfb62c455cd82c91614221e64b897e191839e505bcb80c85cec8543"
     },
     {
-      "path": "plugins/dsh-peak-hour-reminder/LICENSE",
-      "bytes": 1078,
-      "sha256": "a6d1f388e96e56affcb1135125d7aff6b0e3e906daa54412382c1b15437fe7c9"
-    },
-    {
       "path": "plugins/dsh-peak-hour-reminder/locale/en.json",
-      "bytes": 362,
-      "sha256": "86a133c8cfe0e1267329f6c1c949887e5925ea0e9dd5b745107f841d378614b8"
+      "bytes": 531,
+      "sha256": "e20e47fc04e77b1393b4e17a3c62af993ff26eb8594dd666916c39a5fb9996b2"
     },
     {
       "path": "plugins/dsh-peak-hour-reminder/locale/zh.json",
-      "bytes": 327,
-      "sha256": "e951d5cccace2aad7faeeef4f38229be4d81b66cb075d2839b6d74803e517f97"
+      "bytes": 584,
+      "sha256": "c2ae50de721d348f51fc275dba4598cad27ec4962b57069eaff084fa90d794d9"
     },
     {
       "path": "plugins/dsh-peak-hour-reminder/package.json",
-      "bytes": 1107,
-      "sha256": "870cc0b40910fb592e24963b3a6845fed6eafd850fec8ee72c5c5722e3620241"
-    },
-    {
-      "path": "plugins/dsh-peak-hour-reminder/README.md",
-      "bytes": 5422,
-      "sha256": "d7b156cfaae3570d910b9b35e05d721cbf12073950bbb16b0b2a49f96ad3b630"
+      "bytes": 1259,
+      "sha256": "66e39cb41fbde5c2f67df741959d321c231d47c6cb5bb0caa9ad955cbc56a0de"
     },
     {
       "path": "plugins/dsh-peak-hour-reminder/test/logic.test.mjs",
@@ -186,59 +175,100 @@
       "sha256": "cce6ede919606f3328b5ca0753cb739ff81621b46a6ee0f2f8ccddbb387daa92"
     },
     {
-      "path": "plugins/dsh-token-usage/client.js",
-      "bytes": 51620,
-      "sha256": "28f90e2356c76e7109b945b16e3ecca19ea5f009c447aad94335852f0281c8a1"
-    },
-    {
-      "path": "plugins/dsh-token-usage/cordis.patch.yml",
-      "bytes": 154,
-      "sha256": "4bee59b0725f45c9441bca0818b9a55ada76439c7e3668f88a9bd19bc0e1ad29"
-    },
-    {
-      "path": "plugins/dsh-token-usage/icon.svg",
-      "bytes": 550,
-      "sha256": "6665130d524cfe808eae2a4a74767ccd1d4de39a9782372fd70aa88adc1ff9ec"
-    },
-    {
-      "path": "plugins/dsh-token-usage/index.js",
-      "bytes": 13108,
-      "sha256": "4d5e6e92d4b16187fe7c0584624ace099ea612ee193f574d266577fb63b18310"
-    },
-    {
-      "path": "plugins/dsh-token-usage/LICENSE",
+      "path": "plugins/dsh-pet-skill-console/LICENSE",
       "bytes": 1078,
       "sha256": "a6d1f388e96e56affcb1135125d7aff6b0e3e906daa54412382c1b15437fe7c9"
     },
     {
-      "path": "plugins/dsh-token-usage/locale/en.json",
-      "bytes": 734,
-      "sha256": "7d5718cdd37d85f7cb0415145f2ec2245f45a0c40f0720a6b0e8d83990d1f9b2"
+      "path": "plugins/dsh-pet-skill-console/README.md",
+      "bytes": 5524,
+      "sha256": "5923c8f5b536483840c5ad0b25929ad0e0c4c48942fb2c47b432fad084e8e7f7"
     },
     {
-      "path": "plugins/dsh-token-usage/locale/zh.json",
-      "bytes": 623,
-      "sha256": "a0f033719bb13dc087416a7f5a68263af2acd56221ba63bb74a26c1c1c175e42"
+      "path": "plugins/dsh-pet-skill-console/client.js",
+      "bytes": 55628,
+      "sha256": "70cf072068c4fc742ce9b7c2a0f99e134d9aa8ebd8573ebe41597d2745a66bbd"
     },
     {
-      "path": "plugins/dsh-token-usage/package.json",
-      "bytes": 1055,
-      "sha256": "8fd0c24905a3a361d32925f3a45170618600633b160ed69f00dc802b0e448cfe"
+      "path": "plugins/dsh-pet-skill-console/cordis.patch.yml",
+      "bytes": 114,
+      "sha256": "ee98b9a79ca07e3d1ccb2d89848c730f5160c9b2263e7dfaaa9c29791aa7564b"
     },
     {
-      "path": "plugins/dsh-token-usage/README.md",
-      "bytes": 2158,
-      "sha256": "2fd23bc1bfdc24f9f5a53f4347a23585134acce5b868ed002948fe1ad4ade6da"
+      "path": "plugins/dsh-pet-skill-console/icon.svg",
+      "bytes": 1268,
+      "sha256": "20422fe812e232323702a44dd5f17e2f79c70b6c89276b991b9b793202615087"
     },
     {
-      "path": "README.md",
-      "bytes": 3791,
-      "sha256": "ce3fd6f961779ff00b0cbceb4d655100c91f48cfe90a4e68cc08c2aa8623eec3"
+      "path": "plugins/dsh-pet-skill-console/index.js",
+      "bytes": 458,
+      "sha256": "a441452998d9f0810c27c05c2ee3c5b92a32dd0f5bb00d4332103bc36db077a8"
     },
     {
-      "path": "RELEASE_AUDIT.md",
-      "bytes": 5474,
-      "sha256": "8c7caaacbd1559b04a6a2f0e9e770e5f27473bc1e2b1e5bf5de52ff3e83c3ed0"
+      "path": "plugins/dsh-pet-skill-console/locale/en.json",
+      "bytes": 613,
+      "sha256": "5761de1a0894df283a97b95d61323b45b694ea1b72c3b5d64449097a5b997452"
+    },
+    {
+      "path": "plugins/dsh-pet-skill-console/locale/zh.json",
+      "bytes": 605,
+      "sha256": "c1e4b46e21acbea4a027be9d1ad395934d6716bdede0dea67b45ca996c23d512"
+    },
+    {
+      "path": "plugins/dsh-pet-skill-console/package.json",
+      "bytes": 1127,
+      "sha256": "58fc2195ef6fe82effec833c282a25494220e8e73552f9f9e5b9f912f89499db"
+    },
+    {
+      "path": "plugins/dsh-token-ledger/LICENSE",
+      "bytes": 1078,
+      "sha256": "a6d1f388e96e56affcb1135125d7aff6b0e3e906daa54412382c1b15437fe7c9"
+    },
+    {
+      "path": "plugins/dsh-token-ledger/README.md",
+      "bytes": 2183,
+      "sha256": "0c7d38340f1b5249f253e9e1f65687c11f054bc70e4d3b3847a6ea391cc2659b"
+    },
+    {
+      "path": "plugins/dsh-token-ledger/client.js",
+      "bytes": 51524,
+      "sha256": "d98fc5c87f463b3576f6ac44c2a40bc1856f3e36d268f2327091c2eacb94f12e"
+    },
+    {
+      "path": "plugins/dsh-token-ledger/cordis.patch.yml",
+      "bytes": 104,
+      "sha256": "23d79a2413d8d0f468b04eee1c21547cb74f7adeca8159cc8e6f65bce612f997"
+    },
+    {
+      "path": "plugins/dsh-token-ledger/icon.svg",
+      "bytes": 550,
+      "sha256": "6665130d524cfe808eae2a4a74767ccd1d4de39a9782372fd70aa88adc1ff9ec"
+    },
+    {
+      "path": "plugins/dsh-token-ledger/index.js",
+      "bytes": 13097,
+      "sha256": "2a56dfb4085dc06ae5e9848d7089d6eb4f969daeeaffdb4d69b5f562431d8b95"
+    },
+    {
+      "path": "plugins/dsh-token-ledger/locale/en.json",
+      "bytes": 548,
+      "sha256": "62bd625e45d2898baa92c5bf619b930e45eb99a615097cf4e545d082932cf3a2"
+    },
+    {
+      "path": "plugins/dsh-token-ledger/locale/zh.json",
+      "bytes": 588,
+      "sha256": "f7c0fcb4af0132d2494ff278355e8e8881fe08aeeea5e7cdeb863dc508f15e67"
+    },
+    {
+      "path": "plugins/dsh-token-ledger/package.json",
+      "bytes": 1081,
+      "sha256": "f554644859faae170aa9401410d3652d9270c2f344b76b76f50641fc4f8a648c"
     }
-  ]
+  ],
+  "updatedAt": "2026-12-26",
+  "publicInstall": {
+    "format": "DeepSeek Harness Git bundle spec (subdirectory package)",
+    "repositoryUrl": "https://github.com/hesanqing/dsh-plugins",
+    "note": "Each plugin is an independent bundle. Tags listed per plugin all point to the same public release commit."
+  }
 }

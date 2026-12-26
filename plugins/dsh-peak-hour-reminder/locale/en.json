@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Peak-hour reminder",
-    "description": "Shows a small, customizable reminder at the top of the page after the first message sent during DeepSeek peak hours each day, noting that the current token price is twice the off-peak rate. Turn it on or off, edit its text, or reset today's reminder in Settings → Peak-hour reminder."
+    "title": "Peak-Hour Saver · DeepSeek Price Reminder",
+    "description": "After your first message sent during DeepSeek peak hours each day, show one unobtrusive reminder that tokens cost twice the off-peak rate. Uses Beijing time, weekdays 09:00–12:00 and 14:00–18:00, excluding the bundled 2026–2027 Chinese public holidays. Turn it off, edit or preview the message, restore defaults and reset today's reminder in Settings. Runs entirely locally: no network requests, model calls or extra tokens."
   }
 }

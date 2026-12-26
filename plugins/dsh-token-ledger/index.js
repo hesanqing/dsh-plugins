@@ -1,5 +1,5 @@
 /**
- * Host half of the "Token 与使用时长" sidebar plugin.
+ * Host half of the Token Ledger sidebar plugin.
  *
  * Registers one small, client-visible session projection that accumulates how
  * long the session has spent inside turns (`turn/start` → `turn/end`, including
