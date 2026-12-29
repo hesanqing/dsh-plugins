@@ -734,7 +734,7 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
       // Ledger refresh scheduler: debounce bursts of token ticks, never fetch
       // more than once per LEDGER_MIN_INTERVAL_MS, and still refresh at least
       // once per LEDGER_MAX_WAIT_MS while a long turn keeps streaming.
-      const ledgerRefresh = useRef({ timer: null, firstPendingAt: 0, lastFetchAt: 0, pending: null, mounted: true })
+      const ledgerRefresh = useRef({ timer: null, firstPendingAt: 0, lastFetchAt: 0, pending: null, mounted: true, serial: 0, retries: 0 })
       useEffect(() => () => {
         const scheduler = ledgerRefresh.current
         scheduler.mounted = false
@@ -819,35 +819,60 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
         if (costSignature === '' || typeof fetchCostLedger !== 'function') return
         const scheduler = ledgerRefresh.current
         scheduler.pending = { sessions: costRequests }
+        const serial = ++scheduler.serial
         const now = Date.now()
         if (scheduler.firstPendingAt === 0) scheduler.firstPendingAt = now
         const earliest = Math.max(now, scheduler.lastFetchAt + LEDGER_MIN_INTERVAL_MS)
         const latest = Math.max(now, scheduler.firstPendingAt + LEDGER_MAX_WAIT_MS)
         const runAt = Math.min(now + LEDGER_DEBOUNCE_MS, latest)
         const wait = Math.max(0, Math.max(earliest, runAt) - now)
-        if (scheduler.timer !== null) window.clearTimeout(scheduler.timer)
-        scheduler.timer = window.setTimeout(() => {
-          scheduler.timer = null
+        const retry = (scheduler.retries || 0) + 1
+        const scheduleRetry = () => {
+          if (!scheduler.mounted || serial !== scheduler.serial) return
+          scheduler.pending = { sessions: costRequests }
+          scheduler.retries = retry
+          scheduler.lastFetchAt = Date.now()
+          if (scheduler.timer !== null) window.clearTimeout(scheduler.timer)
+          scheduler.timer = window.setTimeout(() => {
+            scheduler.timer = null
+            runRequest(serial)
+          }, 5000)
+        }
+        const runRequest = (requestSerial) => {
+          if (!scheduler.mounted || requestSerial !== scheduler.serial) return
           const payload = scheduler.pending
-          scheduler.pending = null
-          scheduler.firstPendingAt = 0
           if (payload === null) return
           scheduler.lastFetchAt = Date.now()
           Promise.resolve()
             .then(() => fetchCostLedger(payload))
             .then((next) => {
-              if (!scheduler.mounted || next === null || typeof next !== 'object') return
-              if (!(Number(next?.total?.cost) > 0)) return
-              setLedger(previous => {
-                const previousCost = Number(previous?.total?.cost) || 0
-                const nextCost = Number(next?.total?.cost) || 0
-                return nextCost + 1e-9 < previousCost ? previous : next
-              })
+              if (!scheduler.mounted || requestSerial !== scheduler.serial) return
+              if (next !== null && typeof next === 'object' && next.total !== null && typeof next.total === 'object'
+                && typeof next.total.cost === 'number' && Number.isFinite(next.total.cost)) {
+                scheduler.pending = null
+                scheduler.firstPendingAt = 0
+                scheduler.retries = 0
+                setLedger(previous => {
+                  if (previous === null || previous === undefined) return next
+                  const previousCost = Number(previous?.total?.cost) || 0
+                  const nextCost = Number(next?.total?.cost) || 0
+                  return nextCost + 1e-9 < previousCost ? previous : next
+                })
+              } else {
+                if (typeof reportLog === 'function') reportLog('warn', 'ui.ledger.waiting_for_host', { attempt: retry })
+                scheduleRetry()
+              }
             })
             .catch((error) => {
-              if (typeof reportLog === 'function') reportLog('warn', 'ui.ledger.fetch_failed', { errorName: String(error?.name || 'Error') })
-              /* keep the last estimate */
+              if (!scheduler.mounted || requestSerial !== scheduler.serial) return
+              if (typeof reportLog === 'function') reportLog('warn', 'ui.ledger.fetch_failed', { errorName: String(error?.name || 'Error'), attempt: retry })
+              scheduleRetry()
             })
+        }
+        if (scheduler.timer !== null) window.clearTimeout(scheduler.timer)
+        scheduler.timer = window.setTimeout(() => {
+          scheduler.timer = null
+          runRequest(serial)
         }, wait)
       }, [costSignature])
 

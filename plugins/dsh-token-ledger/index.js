@@ -107,7 +107,7 @@ export const inject = ['sessionProjections']
 
 /** Owner-only RPC: replay recorded assistant messages at their own timestamp. */
 export const COST_CHANNEL = '/dsh-usage-cost-267890ed'
-export const PLUGIN_VERSION = '1.3.0'
+export const PLUGIN_VERSION = '1.3.1'
 
 /**
  * Register the usage-span projection for the lifetime of this plugin fiber.
@@ -140,6 +140,7 @@ export async function apply(ctx) {
   }
 
   ctx.inject(['connection'], (scope) => {
+    log.info('rpc.registering', { channel: COST_CHANNEL })
     scope.connection.rpc.handle(COST_CHANNEL, async (endpoint, payload, signal, peer) => {
       if (typeof peer !== 'object' || peer === null || typeof peer.principal !== 'object'
         || peer.principal === null || peer.principal.kind !== 'owner') {
@@ -204,5 +205,6 @@ export async function apply(ctx) {
       }
       return { ok: true, value: { at: full.at, sessions, total: full.total } }
     })
+    log.info('rpc.registered', { channel: COST_CHANNEL })
   })
 }
