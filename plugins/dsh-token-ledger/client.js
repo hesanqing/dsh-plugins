@@ -735,11 +735,17 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
       // more than once per LEDGER_MIN_INTERVAL_MS, and still refresh at least
       // once per LEDGER_MAX_WAIT_MS while a long turn keeps streaming.
       const ledgerRefresh = useRef({ timer: null, firstPendingAt: 0, lastFetchAt: 0, pending: null, mounted: true, serial: 0, retries: 0 })
-      useEffect(() => () => {
+      useEffect(() => {
         const scheduler = ledgerRefresh.current
-        scheduler.mounted = false
-        if (scheduler.timer !== null) window.clearTimeout(scheduler.timer)
-        scheduler.timer = null
+        // React StrictMode runs setup -> cleanup -> setup on first mount.
+        // Re-arm here so the simulated cleanup cannot leave the scheduler
+        // permanently considered unmounted.
+        scheduler.mounted = true
+        return () => {
+          scheduler.mounted = false
+          if (scheduler.timer !== null) window.clearTimeout(scheduler.timer)
+          scheduler.timer = null
+        }
       }, [])
 
       useEffect(() => {

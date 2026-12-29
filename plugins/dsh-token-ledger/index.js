@@ -107,7 +107,7 @@ export const inject = ['sessionProjections']
 
 /** Owner-only RPC: replay recorded assistant messages at their own timestamp. */
 export const COST_CHANNEL = '/dsh-usage-cost-267890ed'
-export const PLUGIN_VERSION = '1.3.1'
+export const PLUGIN_VERSION = '1.3.2'
 
 /**
  * Register the usage-span projection for the lifetime of this plugin fiber.

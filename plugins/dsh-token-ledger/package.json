@@ -1,6 +1,6 @@
 {
   "name": "@hesanqing/dsh-token-ledger",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "private": true,
   "description": "Token Ledger — a local-first DeepSeek Harness sidebar for session and global token usage, estimated CNY cost, today's hourly API cost curve, per-reply turn costs, an incremental persisted ledger and a sanitized local diagnostic log viewer. No telemetry, no model calls.",
   "type": "module",
