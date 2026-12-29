@@ -11,12 +11,12 @@
 
 | 插件 | 一句话 | 版本 | 亮点 |
 |---|---|---:|---|
-| [Token 账本](plugins/dsh-token-ledger) | 把 DeepSeek Harness 的花费看清楚 | 1.2.0 | 侧栏余额 / 本会话与全部对话费用 / 本日费用；本日 API 小时曲线；**每条回复后面直接显示这一轮的估算费用** |
+| [Token 账本](plugins/dsh-token-ledger) | 把 DeepSeek Harness 的花费看清楚 | 1.3.0 | 侧栏余额 / 本会话与全部对话费用 / 本日费用；本日 API 小时曲线；**每条回复后的估算费用、增量账本与本地运行日志** |
 | [GitHub 双星榜](plugins/dsh-github-star-boards) | 在 DSH 里逛 GitHub 高星项目 | 2.3.0 | 「DSH 星榜」发现生态插件，「总榜」浏览全站高星项目；每榜最多 1,000 条、100 条一页，手动刷新后离线可看 |
 | [大肥鱼桌宠总控 × Skill 雷达](plugins/dsh-pet-skill-console) | 一个页面管桌宠、找 Skill | 1.1.0 | 一个开关只留一只网页端大肥鱼或全部隐藏；搜索当前会话可调用的 Skills；未装 dsh-pet 也能单独用 Skill 库 |
 | [峰谷省流提醒](plugins/dsh-peak-hour-reminder) | 高峰期第一次发消息时提醒你省 Token | 1.1.0 | 每个高峰日只提醒一次：当前单价是空闲时段的 2 倍；文案可改、可预览、可关闭，纯本地运行 |
 
-想先试一个？推荐从 **Token 账本** 开始：装完就能在侧栏看到今天的估算花费，每条已完成回复的「用量 … tok」旁还会多出「费用 ≈ ¥…」。
+想先试一个？推荐从 **Token 账本** 开始：装完就能在侧栏看到今天的估算花费，每条已完成回复的「用量 … tok」旁还会多出「费用 ≈ ¥…」；侧栏「日志」可以查看增量读取、缓存和错误诊断。
 
 > 背景库插件已有独立仓库，不在本集合重复发布，避免同一项目出现两个分散版本。
 
@@ -29,8 +29,8 @@
 打开 DSH 的插件管理，点「添加插件」，按需粘贴对应的一行 Git 安装地址：
 
 ```text
-# 1. Token 账本：看用量、费用、小时曲线与每轮回复费用
-git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.2.0&path:/plugins/dsh-token-ledger
+# 1. Token 账本：看用量、费用、小时曲线、每轮回复费用与运行日志
+git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.3.0&path:/plugins/dsh-token-ledger
 
 # 2. GitHub 双星榜：DSH 星榜 + 全 GitHub 总榜
 git+https://github.com/hesanqing/dsh-plugins.git#github-star-boards-v2.3.0&path:/plugins/dsh-github-star-boards
@@ -47,7 +47,7 @@ git+https://github.com/hesanqing/dsh-plugins.git#peak-hour-reminder-v1.1.0&path:
 ### 用 DSH CLI 安装
 
 ```powershell
-dsh plugin --profile desktop add "git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.2.0&path:/plugins/dsh-token-ledger"
+dsh plugin --profile desktop add "git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.3.0&path:/plugins/dsh-token-ledger"
 ```
 
 其他三个把 `#` 后面的标签和 `path` 换成上面对应的地址即可。PowerShell 里要用双引号包住整段地址，因为里面有 `&`。
@@ -68,7 +68,9 @@ dsh plugin --profile desktop add "git+https://github.com/hesanqing/dsh-plugins.g
 - 点「本日api曲线」打开按北京时间小时汇总的当日费用曲线，橙色区域标出工作日高峰时段。
 - 每条已完成的助手回复底部，在原生「用量 … tok」旁边追加「费用 ≈ ¥…」，按该轮每条模型调用的实际时间与模型（Flash / Pro）估算。
 - 本日数据在北京时间 00:00 自动切到新一天。余额不可用时仍显示本地费用。
-- 只读取本机会话日志，不调用模型、不调用外部 API、不上传数据。费用为估算值，实际以 DeepSeek 账单为准。
+- **增量账本与持久缓存**：只解压会话日志新增的完整 Zstandard 帧，按会话、轮次和北京时间自然日累计；重启后校验本机缓存即可，不再每次从零重读全部历史。
+- **运行日志**：侧栏「日志」显示最近 80 条运行记录，启动、缓存命中/保存、增量读取、重建、耗时与告警错误；本机 `$DSH_HOME/storages/usage-cost-267890ed.log` 为 JSON Lines 日志，达到 512 KB 自动轮转保留一份 `.log.1`。日志只含事件、计数、耗时和脱敏错误类型，不记录对话正文、余额、凭据或原始会话 ID。
+- 读取本机会话日志、写本机缓存和诊断日志；不调用模型、不调用外部 API、不上传数据。费用为估算值，实际以 DeepSeek 账单为准。
 
 ### GitHub 双星榜 · DSH 星榜与全站总榜
 
@@ -98,9 +100,9 @@ dsh plugin --profile desktop add "git+https://github.com/hesanqing/dsh-plugins.g
 
 ## 隐私与内容边界
 
-- **不包含**本机 Token、Cookie、账号密码、会话正文、私人便签、工作规划、个人配置或任何凭据。
+- **公开仓库不包含**本机 Token、Cookie、账号密码、会话正文、私人便签、工作规划、个人配置、实际运行日志、定价缓存或任何凭据。
 - 公开的 GitHub 双星榜只附空占位快照，不附带抓取到的第三方仓库清单。你刷新后写入自己安装目录的公开元数据是本地缓存，重新分发源码时请不要把它一起发布。
-- 插件不收集遥测。除 Token 账本读取本机会话日志、双星榜在手动刷新时请求 GitHub 外，其余功能只使用 DSH 已有接口，不访问外部服务。
+- 插件不收集遥测。除 Token 账本在本机读取会话日志并写本地缓存/日志、双星榜在手动刷新时请求 GitHub 外，其余功能只使用 DSH 已有接口，不访问外部服务。
 - 许可证只覆盖本作者的原创代码；使用、修改、再分发请保留 [MIT License](LICENSE) 和版权声明，软件按「现状」提供、不附带担保。
 
 发布与隐私审核记录：[RELEASE_AUDIT.md](RELEASE_AUDIT.md)；逐文件 SHA-256：[RELEASE_MANIFEST.json](RELEASE_MANIFEST.json)。

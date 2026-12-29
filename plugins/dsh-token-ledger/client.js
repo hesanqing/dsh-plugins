@@ -1,6 +1,6 @@
 /* global window */
 /**
- * Client half of the Token Ledger sidebar plugin.
+ * Client half of Token Ledger — a compact sidebar usage and cost panel.
  *
  * One small card in the left sidebar footer (immediately above the account
  * launcher): this session and all local conversations' cumulative tokens, a
@@ -63,6 +63,12 @@ window.__ModuleLoader__.load({
       'curve.close': '关闭本日曲线',
       'curve.peak': '橙底 = 高峰时段（9–12、14–18 时）',
       'curve.hour': '{hour}:00',
+      'log.button': '日志',
+      'log.title': '运行日志',
+      'log.note': '只保存在本机 · 不含对话正文或凭据 · 512 KB 自动轮转',
+      'log.loading': '正在读取日志…',
+      'log.empty': '还没有运行日志。',
+      'log.close': '关闭运行日志',
     }
 
     const en = {
@@ -97,6 +103,12 @@ window.__ModuleLoader__.load({
       'curve.close': 'Close today’s curve',
       'curve.peak': 'Orange band = peak hours (9–12, 14–18)',
       'curve.hour': '{hour}:00',
+      'log.button': 'Logs',
+      'log.title': 'Diagnostic log',
+      'log.note': 'Stored locally only · no conversation text or credentials · rotates at 512 KB',
+      'log.loading': 'Loading the log…',
+      'log.empty': 'No diagnostic entries yet.',
+      'log.close': 'Close diagnostic log',
     }
 
     const STYLES = `
@@ -218,8 +230,9 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
 
 .dshv267-account { display: flex; align-items: center; gap: 6px; }
 .dshv267-accountText { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dshv267-accountLinks { flex: none; display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
 .dshv267-curveBtn {
-  flex: none; margin-left: auto; padding: 0; border: 0;
+  flex: none; margin-left: 0; padding: 0; border: 0;
   border-radius: 0; background: none; color: var(--dsw-alias-brand-primary);
   font: inherit; font-size: 10px; line-height: 16px; cursor: pointer; white-space: nowrap;
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;
@@ -269,6 +282,26 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
   white-space: nowrap;
 }
 @media (max-width: 480px) { .dshv267-turnCost { display: none; } }
+.dshv267-logs { width: 340px; max-height: min(460px, calc(100vh - 110px)); display: flex; flex-direction: column; }
+.dshv267-logList {
+  margin-top: 8px; min-height: 0; max-height: 310px; overflow-y: auto;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+  font-variant-numeric: tabular-nums;
+}
+.dshv267-logRow {
+  padding: 6px 0; border-bottom: 1px solid var(--dsw-alias-border-l1);
+  border-left: 2px solid transparent; padding-left: 7px;
+}
+.dshv267-logRow:last-child { border-bottom: 0; }
+.dshv267-logRow[data-level='warn'] { border-left-color: #d59220; }
+.dshv267-logRow[data-level='error'] { border-left-color: #d1495b; }
+.dshv267-logHead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; }
+.dshv267-logTime { color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 15px; }
+.dshv267-logLevel { font-size: 9px; line-height: 14px; font-weight: 700; letter-spacing: .03em; color: var(--dsw-alias-label-secondary); }
+.dshv267-logRow[data-level='warn'] .dshv267-logLevel { color: #b8730d; }
+.dshv267-logRow[data-level='error'] .dshv267-logLevel { color: #c3324b; }
+.dshv267-logEvent { color: var(--dsw-alias-label-primary); font-size: 11px; line-height: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.dshv267-logDetail { margin-top: 2px; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 15px; overflow-wrap: anywhere; }
 `
 
     /** @param {unknown} value */
@@ -612,6 +645,49 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
       )
     }
 
+    /** Recent local diagnostics shown beside the usage figures. */
+    function LogsPanel({ t, entries, onClose }) {
+      const rows = entries === null ? null : entries.slice().reverse().map((entry, index) => {
+        const time = new Date(entry.time)
+        const label = Number.isNaN(time.getTime()) ? '--:--:--' : [time.getHours(), time.getMinutes(), time.getSeconds()]
+          .map(value => String(value).padStart(2, '0')).join(':')
+        const details = Object.keys(entry)
+          .filter(key => key !== 'time' && key !== 'level' && key !== 'event')
+          .map(key => key + '=' + String(entry[key]))
+          .join(' · ')
+        const level = entry.level === 'error' ? 'ERROR' : entry.level === 'warn' ? 'WARN' : 'INFO'
+        return h('div', {
+          key: String(entry.time) + '-' + index, className: P + '-logRow',
+          'data-level': entry.level === 'error' ? 'error' : entry.level === 'warn' ? 'warn' : 'info',
+        },
+          h('div', { className: P + '-logHead' },
+            h('span', { className: P + '-logTime' }, label),
+            h('span', { className: P + '-logLevel' }, level),
+            h('span', { className: P + '-logEvent' }, entry.event),
+          ),
+          details === '' ? null : h('div', { className: P + '-logDetail' }, details),
+        )
+      })
+      return h('div', {
+        className: P + '-curve ' + P + '-logs', id: P + '-logsPanel', role: 'dialog',
+        'aria-label': t('log.title'), 'data-usage-logs': 'true',
+      },
+        h('div', { className: P + '-curveHead' },
+          h('strong', { className: P + '-curveTitle' }, t('log.title')),
+          h('button', {
+            type: 'button', className: P + '-curveClose', onClick: onClose,
+            'aria-label': t('log.close'), title: t('log.close'),
+          }, '×'),
+        ),
+        h('div', { className: P + '-curveMeta' }, t('log.note')),
+        rows === null
+          ? h('div', { className: P + '-curveLoading' }, t('log.loading'))
+          : rows.length === 0
+            ? h('div', { className: P + '-curveLoading' }, t('log.empty'))
+            : h('div', { className: P + '-logList', 'data-usage-log-list': 'true' }, rows),
+      )
+    }
+
     /**
      * @param {{
      *   wide?: boolean,
@@ -622,10 +698,12 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
      *   toggleSidebar?: () => void,
      *   fetchAccountBalance?: () => Promise<{ kind: string, balance?: string }>,
      *   fetchCostLedger?: (payload: { sessions: { id: string, tokens: number }[] }) => Promise<any>,
+     *   fetchLogs?: () => Promise<{ entries: object[] } | null>,
+     *   reportLog?: (level: string, event: string, fields?: Record<string, unknown>) => void,
      * }} props
      */
     function UsagePanel(props) {
-      const { wide, t, useSessions, useRemoteAccess, sessions, toggleSidebar, fetchAccountBalance, fetchCostLedger } = props
+      const { wide, t, useSessions, useRemoteAccess, sessions, toggleSidebar, fetchAccountBalance, fetchCostLedger, fetchLogs, reportLog } = props
       const canReadAccount = typeof useRemoteAccess === 'function' ? useRemoteAccess('account/watch') === true : false
 
       const byId = useSessions((state) => state === undefined || state === null ? undefined : state.byId)
@@ -649,7 +727,20 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
       const [account, setAccount] = useState(null)
       const [ledger, setLedger] = useState(null)
       const [curveOpen, setCurveOpen] = useState(false)
+      const [logsOpen, setLogsOpen] = useState(false)
+      const [logsEntries, setLogsEntries] = useState(null)
       const [dayKey, setDayKey] = useState(() => beijingDayKey(Date.now()))
+
+      // Ledger refresh scheduler: debounce bursts of token ticks, never fetch
+      // more than once per LEDGER_MIN_INTERVAL_MS, and still refresh at least
+      // once per LEDGER_MAX_WAIT_MS while a long turn keeps streaming.
+      const ledgerRefresh = useRef({ timer: null, firstPendingAt: 0, lastFetchAt: 0, pending: null, mounted: true })
+      useEffect(() => () => {
+        const scheduler = ledgerRefresh.current
+        scheduler.mounted = false
+        if (scheduler.timer !== null) window.clearTimeout(scheduler.timer)
+        scheduler.timer = null
+      }, [])
 
       useEffect(() => {
         const timer = window.setInterval(() => {
@@ -659,6 +750,26 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
         return () => window.clearInterval(timer)
       }, [])
       useEffect(() => { setLedger(null) }, [dayKey])
+      useEffect(() => {
+        if (!logsOpen || typeof fetchLogs !== 'function') return undefined
+        let alive = true
+        const load = () => {
+          Promise.resolve()
+            .then(() => fetchLogs())
+            .then((next) => {
+              if (!alive) return
+              setLogsEntries(next !== null && typeof next === 'object' && Array.isArray(next.entries) ? next.entries : [])
+            })
+            .catch(() => { if (alive) setLogsEntries([]) })
+        }
+        setLogsEntries(null)
+        load()
+        const timer = window.setInterval(load, 2000)
+        return () => {
+          alive = false
+          window.clearInterval(timer)
+        }
+      }, [logsOpen, fetchLogs])
 
       const tokens = usage !== null && typeof usage === 'object' ? usage : undefined
       const totalUsed = tokens === undefined ? null : bucketTotal(usageBuckets(tokens))
@@ -683,7 +794,10 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
                 return previous !== null && previous.kind === 'ready' ? previous : next
               })
             })
-            .catch(() => { /* keep the last known balance or no second line */ })
+            .catch((error) => {
+              if (typeof reportLog === 'function') reportLog('warn', 'ui.account.fetch_failed', { errorName: String(error?.name || 'Error') })
+              /* keep the last known balance or no second line */
+            })
         }
         refresh()
         const timer = window.setInterval(refresh, 60_000)
@@ -696,16 +810,33 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
       // Replay local session logs in the Host to price every assistant message
       // at its own time and model. Keep the previous ledger if a transiently
       // rehydrating session list would make the displayed total go backwards.
+      const LEDGER_DEBOUNCE_MS = 2000
+      const LEDGER_MIN_INTERVAL_MS = 3000
+      const LEDGER_MAX_WAIT_MS = 6000
       const costRequests = collectCostRequests(byId)
       const costSignature = dayKey + '|' + costRequests.map(item => item.id + ':' + item.tokens).join('|')
       useEffect(() => {
-        if (costSignature === '' || typeof fetchCostLedger !== 'function') return undefined
-        let alive = true
-        const timer = window.setTimeout(() => {
+        if (costSignature === '' || typeof fetchCostLedger !== 'function') return
+        const scheduler = ledgerRefresh.current
+        scheduler.pending = { sessions: costRequests }
+        const now = Date.now()
+        if (scheduler.firstPendingAt === 0) scheduler.firstPendingAt = now
+        const earliest = Math.max(now, scheduler.lastFetchAt + LEDGER_MIN_INTERVAL_MS)
+        const latest = Math.max(now, scheduler.firstPendingAt + LEDGER_MAX_WAIT_MS)
+        const runAt = Math.min(now + LEDGER_DEBOUNCE_MS, latest)
+        const wait = Math.max(0, Math.max(earliest, runAt) - now)
+        if (scheduler.timer !== null) window.clearTimeout(scheduler.timer)
+        scheduler.timer = window.setTimeout(() => {
+          scheduler.timer = null
+          const payload = scheduler.pending
+          scheduler.pending = null
+          scheduler.firstPendingAt = 0
+          if (payload === null) return
+          scheduler.lastFetchAt = Date.now()
           Promise.resolve()
-            .then(() => fetchCostLedger({ sessions: costRequests }))
+            .then(() => fetchCostLedger(payload))
             .then((next) => {
-              if (!alive || next === null || typeof next !== 'object') return
+              if (!scheduler.mounted || next === null || typeof next !== 'object') return
               if (!(Number(next?.total?.cost) > 0)) return
               setLedger(previous => {
                 const previousCost = Number(previous?.total?.cost) || 0
@@ -713,9 +844,11 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
                 return nextCost + 1e-9 < previousCost ? previous : next
               })
             })
-            .catch(() => { /* keep the last estimate */ })
-        }, 800)
-        return () => { alive = false; window.clearTimeout(timer) }
+            .catch((error) => {
+              if (typeof reportLog === 'function') reportLog('warn', 'ui.ledger.fetch_failed', { errorName: String(error?.name || 'Error') })
+              /* keep the last estimate */
+            })
+        }, wait)
       }, [costSignature])
 
       const currentEntry = sessionId !== undefined && ledger?.sessions !== undefined ? ledger.sessions[sessionId] : undefined
@@ -803,13 +936,13 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
       }
 
       const children = [h('style', { key: 'style', dangerouslySetInnerHTML: { __html: STYLES } })]
-      if (lineTwo !== null) {
-        children.push(h('div', {
-          key: 'account',
-          className: P + '-line ' + P + '-account',
-          title: lineAccountTitle,
-        },
-          h('span', { className: P + '-accountText' }, lineTwo),
+      children.push(h('div', {
+        key: 'account',
+        className: P + '-line ' + P + '-account',
+        title: lineTwo === null ? undefined : lineAccountTitle,
+      },
+        lineTwo === null ? null : h('span', { className: P + '-accountText' }, lineTwo),
+        h('span', { className: P + '-accountLinks' },
           h('button', {
             type: 'button',
             className: P + '-curveBtn',
@@ -817,10 +950,27 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
             'aria-expanded': curveOpen ? 'true' : 'false',
             'aria-controls': P + '-curvePanel',
             title: t('curve.title'),
-            onClick: () => setCurveOpen(open => !open),
+            onClick: () => {
+              const next = !curveOpen
+              setCurveOpen(next)
+              if (next) setLogsOpen(false)
+            },
           }, t('curve.button')),
-        ))
-      }
+          h('button', {
+            type: 'button',
+            className: P + '-curveBtn',
+            'data-usage-logs-button': 'true',
+            'aria-expanded': logsOpen ? 'true' : 'false',
+            'aria-controls': P + '-logsPanel',
+            title: t('log.title'),
+            onClick: () => {
+              const next = !logsOpen
+              setLogsOpen(next)
+              if (next) setCurveOpen(false)
+            },
+          }, t('log.button')),
+        ),
+      ))
       const costCells = []
       if (sessionId !== undefined) {
         costCells.push(
@@ -847,6 +997,9 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
       children.push(h('div', { key: 'costRows', className: P + '-costRows' }, costCells))
       if (curveOpen && wide !== false) {
         children.push(h(TodayCurve, { key: 'curve', t, ledger, onClose: () => setCurveOpen(false) }))
+      }
+      if (logsOpen && wide !== false) {
+        children.push(h(LogsPanel, { key: 'logs', t, entries: logsEntries, onClose: () => setLogsOpen(false) }))
       }
       return h('section', {
         className: P + '-root',
@@ -907,7 +1060,7 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
             status = 'error'
             emit()
           })
-        }, 650)
+        }, 1500)
       }
 
       function subscribe(listener) {
@@ -1030,11 +1183,19 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
       inject: ['slots', 'locale', 'sessions', 'connection'],
       apply(ctx) {
         const connection = ctx.connection
+        const reportClient = (level, event, fields) => {
+          try {
+            Promise.resolve(connection.rpc.call(COST_CHANNEL, 'clientEvent', { level, event, fields })).catch(() => {})
+          } catch { /* diagnostics must never affect the panel */ }
+        }
         const turnCostStore = createTurnCostStore(async (sessionId, tokens) => {
           try {
             const result = await connection.rpc.call(COST_CHANNEL, 'turnCosts', { sessionId, tokens })
-            return result !== null && result !== undefined && result.ok === true ? result.value : null
-          } catch {
+            if (result !== null && result !== undefined && result.ok === true) return result.value
+            reportClient('warn', 'ui.turn_cost.rejected', { code: typeof result?.error?.code === 'string' ? result.error.code : 'unknown' })
+            return null
+          } catch (error) {
+            reportClient('warn', 'ui.turn_cost.failed', { errorName: String(error?.name || 'Error') })
             return null
           }
         })
@@ -1054,11 +1215,23 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
             fetchCostLedger: async (payload) => {
               try {
                 const result = await connection.rpc.call(COST_CHANNEL, 'costs', payload)
+                if (result !== null && result !== undefined && result.ok === true) return result.value
+                reportClient('warn', 'ui.ledger.rejected', { code: typeof result?.error?.code === 'string' ? result.error.code : 'unknown' })
+                return null
+              } catch (error) {
+                reportClient('warn', 'ui.ledger.request_failed', { errorName: String(error?.name || 'Error') })
+                return null
+              }
+            },
+            fetchLogs: async () => {
+              try {
+                const result = await connection.rpc.call(COST_CHANNEL, 'logs', { limit: 80 })
                 return result !== null && result !== undefined && result.ok === true ? result.value : null
               } catch {
                 return null
               }
             },
+            reportLog: reportClient,
             fetchAccountBalance: async () => {
               try {
                 let accountRemote = ctx.get('remote.account')
@@ -1078,14 +1251,18 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
                   if (snapshot !== undefined && snapshot !== null && typeof snapshot.active === 'string') active = snapshot.active
                 } catch { /* English metadata is still valid */ }
                 const result = await accountRemote.getBalance({ ...base, locale: active })
-                if (result === null || result === undefined || result.ok !== true) return { kind: 'failed' }
+                if (result === null || result === undefined || result.ok !== true) {
+                  reportClient('warn', 'ui.account.rejected', { code: typeof result?.error?.code === 'string' ? result.error.code : 'unknown' })
+                  return { kind: 'failed' }
+                }
                 const value = result.value
                 if (value === null || value === undefined) return { kind: 'signed-out' }
                 if (value.status !== 'ready' || !Array.isArray(value.value)) return { kind: 'failed' }
                 const balance = formatWallets(value.value)
                 if (balance === null) return { kind: 'signed-out' }
                 return { kind: 'ready', balance }
-              } catch {
+              } catch (error) {
+                reportClient('warn', 'ui.account.failed', { errorName: String(error?.name || 'Error') })
                 return { kind: 'failed' }
               }
             },

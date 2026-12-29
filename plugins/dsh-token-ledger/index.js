@@ -1,5 +1,5 @@
 /**
- * Host half of the Token Ledger sidebar plugin.
+ * Host half of the "Token 与使用时长" sidebar plugin.
  *
  * Registers one small, client-visible session projection that accumulates how
  * long the session has spent inside turns (`turn/start` → `turn/end`, including
@@ -8,13 +8,17 @@
  *
  * The projection is registered on this plugin's fiber, so unloading or removing
  * the plugin releases it together with the sidebar entry.
+ *
+ * Pricing lives in `usage-ledger.js`: it decodes only newly appended Zstandard
+ * frames, keeps per-session/per-turn/per-day buckets, and persists a stat-keyed
+ * cache so refreshes no longer re-read whole session logs on every token tick.
  */
 
-import { readFileSync, readdirSync, existsSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
-import { join } from 'node:path'
-import { zstdDecompressSync } from 'node:zlib'
+import { UsageCostLedger } from './usage-ledger.js'
+import { UsageLog, describeLogError } from './usage-log.js'
+
+export { scanZstdFrames, decompressZstdLog, priceSessionLog } from './usage-ledger.js'
+export { USAGE_LOG_NAME, UsageLog, redactLogText } from './usage-log.js'
 
 /** Client-visible projection key; package-specific so it cannot collide. */
 export const USAGE_SPAN_KEY = 'viewUsage_267890ed_72db_444b_bafb_86dd5a840441'
@@ -103,95 +107,7 @@ export const inject = ['sessionProjections']
 
 /** Owner-only RPC: replay recorded assistant messages at their own timestamp. */
 export const COST_CHANNEL = '/dsh-usage-cost-267890ed'
-
-/** DeepSeek official CNY prices per 1M tokens (checked 2026-12-22). */
-const PRICES = {
-  flash: {
-    peak: { hit: 0.04, miss: 2, output: 8 },
-    offPeak: { hit: 0.02, miss: 1, output: 4 },
-  },
-  pro: {
-    peak: { hit: 0.30, miss: 9, output: 27 },
-    offPeak: { hit: 0.15, miss: 4.5, output: 13.5 },
-  },
-}
-
-/** Beijing-time weekday peak: 09:00-12:00 and 14:00-18:00. */
-function isPeakTime(ms) {
-  const d = new Date(ms + 8 * 3600 * 1000)
-  const day = d.getUTCDay()
-  const hour = d.getUTCHours()
-  return day >= 1 && day <= 5 && ((hour >= 9 && hour < 12) || (hour >= 14 && hour < 18))
-}
-
-/** Price one session's raw JSONL text using every assistant message's model and time. */
-export function priceSessionLog(content, now = Date.now()) {
-  let cost = 0
-  let tokens = 0
-  let calls = 0
-  let todayCost = 0
-  let todayTokens = 0
-  let todayCalls = 0
-  const hours = Array.from({ length: 24 }, () => 0)
-  const turnBuckets = new Map()
-  const shifted = new Date(now + 8 * 3600 * 1000)
-  const dayStart = Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate()) - 8 * 3600 * 1000
-  const dayEnd = dayStart + 24 * 3600 * 1000
-  for (const line of String(content).split('\n')) {
-    if (line === '') continue
-    let event
-    try { event = JSON.parse(line) } catch { continue }
-    if (event === null || typeof event !== 'object' || event.type !== 'assistant/message') continue
-    const usage = event.data?.usage
-    if (usage === undefined || usage === null) continue
-    const input = Number(usage.inputTokens) || 0
-    const cacheRead = Number(usage.cacheReadTokens) || 0
-    const cacheWrite = Number(usage.cacheWriteTokens) || 0
-    const output = Number(usage.outputTokens) || 0
-    if (input + cacheRead + cacheWrite + output <= 0) continue
-    const model = String(event.data.message?.source?.model ?? '').toLowerCase()
-    const prices = model.includes('pro') ? PRICES.pro : PRICES.flash
-    const unit = Number.isFinite(event.time) && isPeakTime(event.time) ? prices.peak : prices.offPeak
-    const messageCost = (input * unit.miss + cacheRead * unit.hit + cacheWrite * unit.miss + output * unit.output) / 1_000_000
-    const messageTokens = input + cacheRead + cacheWrite + output
-    cost += messageCost
-    tokens += messageTokens
-    calls += 1
-    const turn = event.data?.turn
-    if (Number.isSafeInteger(turn) && turn >= 0) {
-      const bucket = turnBuckets.get(turn) ?? { cost: 0, tokens: 0, calls: 0 }
-      bucket.cost += messageCost
-      bucket.tokens += messageTokens
-      bucket.calls += 1
-      turnBuckets.set(turn, bucket)
-    }
-    if (event.time >= dayStart && event.time < dayEnd) {
-      todayCost += messageCost
-      todayTokens += messageTokens
-      todayCalls += 1
-      const hour = new Date(event.time + 8 * 3600 * 1000).getUTCHours()
-      hours[hour] += messageCost
-    }
-  }
-  const turns = {}
-  for (const [turn, bucket] of turnBuckets) {
-    turns[String(turn)] = {
-      cost: Math.round(bucket.cost * 1_000_000) / 1_000_000,
-      tokens: bucket.tokens,
-      calls: bucket.calls,
-    }
-  }
-  return {
-    cost: Math.round(cost * 1_000_000) / 1_000_000,
-    tokens,
-    calls,
-    todayCost: Math.round(todayCost * 1_000_000) / 1_000_000,
-    todayTokens,
-    todayCalls,
-    hours: hours.map(value => Math.round(value * 1_000_000) / 1_000_000),
-    turns,
-  }
-}
+export const PLUGIN_VERSION = '1.3.0'
 
 /**
  * Register the usage-span projection for the lifetime of this plugin fiber.
@@ -201,111 +117,58 @@ export function priceSessionLog(content, now = Date.now()) {
 export async function apply(ctx) {
   await ctx.sessionProjections.register(usageSpanProjection)
 
-  // Host-side exact history pricing: read the already-decoded JSONL text via
-  // the session files (zstd JSONL), cache by the client-supplied token total,
-  // and never make a model call here.
-  const ledger = new Map()
-  let inFlight = null
-  let pending = null
-  const sessionsRoot = join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'sessions')
-  let sessionFiles = null
-  function findSessionFile(id) {
-    if (sessionFiles === null) {
-      sessionFiles = new Map()
-      try {
-        for (const workspace of readdirSync(sessionsRoot, { withFileTypes: true })) {
-          if (!workspace.isDirectory()) continue
-          const folder = join(sessionsRoot, workspace.name)
-          for (const session of readdirSync(folder, { withFileTypes: true })) {
-            if (!session.isDirectory()) continue
-            const file = join(folder, session.name, 'session.v4.jsonl.zstd')
-            if (existsSync(file)) sessionFiles.set(session.name, file)
-          }
-        }
-      } catch { /* leave the map empty; the caller reports no priced sessions */ }
-    }
-    return sessionFiles.get(id)
+  // Host-side exact history pricing with an incremental, persisted ledger.
+  // All ledger work is serialized so concurrent RPCs (global summary and
+  // per-turn badge) can never decode the same appended frames twice.
+  const log = new UsageLog()
+  const ledger = new UsageCostLedger({ log })
+  log.info('plugin.started', { version: PLUGIN_VERSION, node: process.versions.node })
+  if (typeof ctx.effect === 'function') {
+    ctx.effect(() => () => {
+      Promise.resolve().then(async () => {
+        await ledger.dispose()
+        log.info('plugin.stopped')
+        await log.flush()
+      }).catch(() => {})
+    }, 'view-267890ed: usage-cost-ledger')
+  }
+  let tail = Promise.resolve()
+  function serialized(task) {
+    const run = tail.then(task, task)
+    tail = run.catch(() => {})
+    return run
   }
 
   ctx.inject(['connection'], (scope) => {
-    async function compute(requested) {
-      const sessions = {}
-      let totalCost = 0
-      let totalTokens = 0
-      let totalCalls = 0
-      let todayCost = 0
-      let todayTokens = 0
-      let todayCalls = 0
-      const hours = Array.from({ length: 24 }, () => 0)
-      const now = Date.now()
-      const todayKey = new Date(now + 8 * 3600 * 1000).toISOString().slice(0, 10)
-      for (const item of requested) {
-        if (item === null || typeof item !== 'object' || typeof item.id !== 'string') continue
-        const signature = (Number(item.tokens) || 0) + ':' + todayKey
-        let cached = ledger.get(item.id)
-        if (cached === undefined || cached.signature !== signature) {
-          try {
-            const file = findSessionFile(item.id)
-            if (file === undefined) continue
-            const buffer = await readFile(file)
-            const content = zstdDecompressSync(buffer).toString('utf8')
-            cached = { signature, value: priceSessionLog(content, now) }
-            ledger.set(item.id, cached)
-          } catch {
-            continue
-          }
-        }
-        sessions[item.id] = cached.value
-        totalCost += cached.value.cost
-        totalTokens += cached.value.tokens
-        totalCalls += cached.value.calls
-        todayCost += cached.value.todayCost
-        todayTokens += cached.value.todayTokens
-        todayCalls += cached.value.todayCalls
-        for (let hour = 0; hour < 24; hour += 1) hours[hour] += cached.value.hours[hour]
-      }
-      return {
-        at: now, sessions,
-        total: {
-          cost: Math.round(totalCost * 1_000_000) / 1_000_000,
-          tokens: totalTokens,
-          calls: totalCalls,
-          todayCost: Math.round(todayCost * 1_000_000) / 1_000_000,
-          todayTokens,
-          todayCalls,
-          hours: hours.map(value => Math.round(value * 1_000_000) / 1_000_000),
-        },
-      }
-    }
-
-    async function queued(requested) {
-      pending = requested
-      if (inFlight === null) {
-        inFlight = (async () => {
-          let result = null
-          while (pending !== null) {
-            const batch = pending
-            pending = null
-            result = await compute(batch)
-          }
-          return result
-        })().finally(() => { inFlight = null })
-      }
-      return await inFlight
-    }
-
     scope.connection.rpc.handle(COST_CHANNEL, async (endpoint, payload, signal, peer) => {
       if (typeof peer !== 'object' || peer === null || typeof peer.principal !== 'object'
         || peer.principal === null || peer.principal.kind !== 'owner') {
         return { ok: false, error: { code: 'forbidden', message: 'Only the local owner can read the cost ledger.' } }
       }
+      if (endpoint === 'logs') {
+        const limit = Number(payload?.limit)
+        return { ok: true, value: { entries: await log.snapshot(limit), maxBytes: 512 * 1024 } }
+      }
+      if (endpoint === 'clientEvent') {
+        const level = ['info', 'warn', 'error'].includes(payload?.level) ? payload.level : 'info'
+        const event = typeof payload?.event === 'string' && payload.event.length <= 64 ? payload.event : 'client.unknown'
+        log.write(level, event, payload?.fields)
+        return { ok: true, value: { recorded: true } }
+      }
       if (endpoint === 'turnCosts') {
         const sessionId = typeof payload?.sessionId === 'string' ? payload.sessionId : ''
         const tokens = Number(payload?.tokens)
         if (sessionId === '' || !Number.isFinite(tokens) || tokens < 0) {
+          log.warn('rpc.invalid_request', { endpoint: 'turnCosts', reason: 'session_or_tokens' })
           return { ok: false, error: { code: 'invalid_request', message: 'A session id and token total are required.' } }
         }
-        const priced = await compute([{ id: sessionId, tokens }])
+        let priced
+        try {
+          priced = await serialized(() => ledger.compute([{ id: sessionId, tokens }]))
+        } catch (error) {
+          log.error('rpc.failed', { endpoint: 'turnCosts', ...describeLogError(error) })
+          return { ok: false, error: { code: 'internal', message: 'Could not price this turn.' } }
+        }
         const entry = priced.sessions[sessionId]
         return {
           ok: true,
@@ -318,10 +181,22 @@ export async function apply(ctx) {
           },
         }
       }
-      if (endpoint !== 'costs') return { ok: false, error: { code: 'unknown_method', message: 'Unknown operation.' } }
+      if (endpoint !== 'costs') {
+        log.warn('rpc.unknown_endpoint', { endpoint: String(endpoint).slice(0, 48) })
+        return { ok: false, error: { code: 'unknown_method', message: 'Unknown operation.' } }
+      }
       const requested = payload !== null && typeof payload === 'object' && Array.isArray(payload.sessions)
         ? payload.sessions.slice(0, 2000) : []
-      const full = await queued(requested)
+      const rpcStartedAt = Date.now()
+      let full
+      try {
+        full = await serialized(() => ledger.compute(requested))
+      } catch (error) {
+        log.error('rpc.failed', { endpoint: 'costs', ...describeLogError(error) })
+        return { ok: false, error: { code: 'internal', message: 'Could not price the usage ledger.' } }
+      }
+      const rpcMs = Date.now() - rpcStartedAt
+      if (rpcMs >= 250) log.info('rpc.slow', { endpoint: 'costs', requested: requested.length, durationMs: rpcMs })
       const sessions = {}
       for (const [id, value] of Object.entries(full.sessions)) {
         const { turns: _turnCosts, ...summary } = value

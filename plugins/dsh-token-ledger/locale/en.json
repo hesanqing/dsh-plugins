@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Token Ledger · Usage, Cost & Hourly Curve",
-    "description": "See what DeepSeek Harness costs: a persistent sidebar footer with current-session and all-chat tokens, estimated CNY cost, today's spend, and account balance. Open Today's API Curve for a 24-hour cost chart with peak periods, and see an estimated cost appended after every completed assistant reply. Each request is priced at its recorded time and model (Flash / Pro). It only reads local session logs: no uploads, no model calls, no extra tokens."
+    "description": "See what DeepSeek Harness costs: a persistent sidebar footer with current-session and all-chat tokens, estimated CNY cost, today's spend, and account balance. Open Today's API Curve for a 24-hour cost chart with peak periods, see an estimated cost after every completed reply, and open Logs for a sanitized local diagnostic trail. Incremental Zstandard frame reading and a persisted pricing cache keep refreshes fast. Each request is priced at its recorded time and model (Flash / Pro); nothing is uploaded and no model is called."
   }
 }
