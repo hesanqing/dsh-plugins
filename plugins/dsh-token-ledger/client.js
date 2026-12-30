@@ -741,6 +741,7 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
         // Re-arm here so the simulated cleanup cannot leave the scheduler
         // permanently considered unmounted.
         scheduler.mounted = true
+        if (typeof reportLog === 'function') reportLog('info', 'ui.panel.mounted', { scheduler: 'armed' })
         return () => {
           scheduler.mounted = false
           if (scheduler.timer !== null) window.clearTimeout(scheduler.timer)
@@ -816,9 +817,9 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
       // Replay local session logs in the Host to price every assistant message
       // at its own time and model. Keep the previous ledger if a transiently
       // rehydrating session list would make the displayed total go backwards.
-      const LEDGER_DEBOUNCE_MS = 2000
-      const LEDGER_MIN_INTERVAL_MS = 3000
-      const LEDGER_MAX_WAIT_MS = 6000
+      const LEDGER_DEBOUNCE_MS = 1500
+      const LEDGER_MIN_INTERVAL_MS = 30000
+      const LEDGER_MAX_WAIT_MS = 60000
       const costRequests = collectCostRequests(byId)
       const costSignature = dayKey + '|' + costRequests.map(item => item.id + ':' + item.tokens).join('|')
       useEffect(() => {
@@ -830,7 +831,10 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
         if (scheduler.firstPendingAt === 0) scheduler.firstPendingAt = now
         const earliest = Math.max(now, scheduler.lastFetchAt + LEDGER_MIN_INTERVAL_MS)
         const latest = Math.max(now, scheduler.firstPendingAt + LEDGER_MAX_WAIT_MS)
-        const runAt = Math.min(now + LEDGER_DEBOUNCE_MS, latest)
+        // First paint reads the persisted estimate right away; later token
+        // ticks are coalesced to one refresh every 30 seconds at most.
+        const debounce = scheduler.lastFetchAt === 0 ? 250 : LEDGER_DEBOUNCE_MS
+        const runAt = Math.min(now + debounce, latest)
         const wait = Math.max(0, Math.max(earliest, runAt) - now)
         const retry = (scheduler.retries || 0) + 1
         const scheduleRetry = () => {
@@ -845,9 +849,13 @@ body:has(.timeline-dock) [data-testid='todo-panel'] { display: none !important; 
           }, 5000)
         }
         const runRequest = (requestSerial) => {
-          if (!scheduler.mounted || requestSerial !== scheduler.serial) return
+          if (!scheduler.mounted || requestSerial !== scheduler.serial) {
+            if (typeof reportLog === 'function') reportLog('info', 'ui.ledger.run_skipped', { mounted: scheduler.mounted === true, serialMatches: requestSerial === scheduler.serial })
+            return
+          }
           const payload = scheduler.pending
           if (payload === null) return
+          if (typeof reportLog === 'function') reportLog('info', 'ui.ledger.run', { sessions: payload.sessions.length, retrySlot: retry })
           scheduler.lastFetchAt = Date.now()
           Promise.resolve()
             .then(() => fetchCostLedger(payload))

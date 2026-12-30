@@ -364,6 +364,7 @@ export class UsageCostLedger {
     this.states = new Map()
     this.sessionFiles = null
     this.sessionFilesScannedAt = 0
+    this.scanPromise = null
     this.loadPromise = null
     this.saveTimer = null
     this.dirty = false
@@ -408,21 +409,15 @@ export class UsageCostLedger {
       }
       /* missing or corrupt cache: rebuild on demand */
     }
-    await this.scanSessionFiles()
-    // Re-attach paths to cached states; path is deliberately not persisted so
-    // a session moved to another workspace is still matched by its id.
-    if (this.sessionFiles !== null) {
-      let attached = 0
-      for (const [id, state] of this.states) {
-        const file = this.sessionFiles.get(id)
-        if (file !== undefined) {
-          state.path = file
-          attached += 1
-        }
-      }
-      this.info('ledger.loaded', {
-        cache: cacheStatus, cachedSessions, attachedSessions: attached, durationMs: Date.now() - startedAt,
-      })
+    // Cache values can be served immediately; scanning 1,400+ session folders
+    // only attaches filesystem paths for later warm refreshes, so never make
+    // the first paint wait for it.
+    this.info('ledger.loaded', {
+      cache: cacheStatus, cachedSessions, durationMs: Date.now() - startedAt, scan: this.sessionFiles === null ? 'background' : 'ready',
+    })
+    if (this.sessionFiles === null) {
+      this.scanPromise = this.scanSessionFiles().finally(() => { this.scanPromise = null })
+      if (typeof this.scanPromise.catch === 'function') this.scanPromise.catch(() => {})
     }
   }
 
@@ -444,7 +439,15 @@ export class UsageCostLedger {
       }
       this.sessionFiles = next
       this.sessionFilesScannedAt = Date.now()
-      this.info('sessions.scanned', { found: next.size, durationMs: Date.now() - startedAt })
+      let attached = 0
+      for (const [id, state] of this.states) {
+        const file = next.get(id)
+        if (file !== undefined) {
+          state.path = file
+          attached += 1
+        }
+      }
+      this.info('sessions.scanned', { found: next.size, attachedSessions: attached, durationMs: Date.now() - startedAt })
     } catch (error) {
       this.warn('sessions.scan_failed', { ...describeLogError(error), durationMs: Date.now() - startedAt })
       if (this.sessionFiles === null) this.sessionFiles = next
@@ -453,7 +456,8 @@ export class UsageCostLedger {
 
   async findSessionFile(id) {
     if (this.sessionFiles === null) {
-      await this.scanSessionFiles()
+      if (this.scanPromise !== null) await this.scanPromise.catch(() => {})
+      if (this.sessionFiles === null) await this.scanSessionFiles()
     } else if (!this.sessionFiles.has(id) && Date.now() - this.sessionFilesScannedAt > 2000) {
       // Sessions created after the previous scan were previously never priced
       // ("费用 计算中…" forever). Rescan on a miss, at most once per 2 seconds.
@@ -594,12 +598,14 @@ export class UsageCostLedger {
    * @param {{ id: string, tokens: number }[]} requested
    * @param {number} now
    */
-  async compute(requested, now = Date.now()) {
+  async compute(requested, now = Date.now(), options = {}) {
     const startedAt = Date.now()
+    const preferCache = options.preferCache === true
     let cached = 0
     let updated = 0
     let missing = 0
     let errors = 0
+    let stale = 0
     await this.ensureLoaded()
     const sessions = {}
     let totalCost = 0
@@ -615,6 +621,10 @@ export class UsageCostLedger {
       let state = this.states.get(item.id)
       if (state !== undefined && state.validated && state.tokens === expectedTokens) {
         cached += 1
+      } else if (state !== undefined && preferCache) {
+        // Stale-while-revalidate: return the last persisted value immediately.
+        // The RPC handler warms this session in a small background batch.
+        stale += 1
       } else {
         try {
           const file = await this.findSessionFile(item.id)
@@ -646,12 +656,13 @@ export class UsageCostLedger {
     if (updated > 0 || missing > 0 || errors > 0) {
       this.info('ledger.compute', {
         requested: requested.length, priced: Object.keys(sessions).length,
-        cached, updated, missing, errors, durationMs: Date.now() - startedAt,
+        cached, stale, updated, missing, errors, durationMs: Date.now() - startedAt,
       })
     }
     return {
       at: now,
       sessions,
+      stale,
       total: {
         cost: round6(totalCost),
         tokens: totalTokens,

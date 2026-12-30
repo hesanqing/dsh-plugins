@@ -35,7 +35,7 @@ test('log fields are scalar-only and errors never serialize raw file paths', asy
     const file = join(dir, 'usage.log')
     const log = new UsageLog({ file, now: () => Date.parse('2026-12-29T04:00:00.000Z') })
     log.info('plugin.started', {
-      version: '1.3.2',
+      version: '1.3.3',
       path: 'C:\\Users\\PrivateName\\secret\\file.txt',
       nested: { password: 'must-not-appear' },
     })
@@ -47,7 +47,7 @@ test('log fields are scalar-only and errors never serialize raw file paths', asy
     const entries = lines(file)
     assert.equal(entries.length, 2)
     assert.deepEqual(entries[0], {
-      time: '2026-12-29T04:00:00.000Z', level: 'info', event: 'plugin.started', version: '1.3.2', path: '<path>',
+      time: '2026-12-29T04:00:00.000Z', level: 'info', event: 'plugin.started', version: '1.3.3', path: '<path>',
     })
     assert.equal(entries[1].level, 'warn')
     assert.equal(entries[1].errorCode, 'ENOENT')
@@ -137,8 +137,8 @@ test('incremental ledger logs only safe metadata and reuses its persisted cache'
     const three = await ledger2.compute([{ id: sessionId, tokens: 4200 }], Date.parse('2026-12-22T04:00:00.000Z'))
     assert.equal(three.sessions[sessionId].tokens, 4200)
     const entries2 = await log2.snapshot(120)
-    assert.ok(entries2.some(entry => entry.event === 'ledger.loaded' && entry.cache === 'hit' && entry.cachedSessions === 1))
-    assert.equal(entries2.filter(entry => entry.event === 'session.updated').length, entries.filter(entry => entry.event === 'session.updated').length)
+    assert.ok(entries2.some(entry => entry.event === 'ledger.loaded' && entry.cache === 'hit' && entry.cachedSessions === 1), JSON.stringify(entries2.map(entry => [entry.event, entry.cache, entry.cachedSessions, entry.newEvents])))
+    assert.equal(entries2.filter(entry => entry.event === 'session.updated' && entry.newEvents > 0).length, entries.filter(entry => entry.event === 'session.updated').length)
     await ledger2.dispose()
     await log2.flush()
   } finally {
@@ -163,7 +163,7 @@ test('owner RPC exposes sanitized logs and accepts client diagnostics only from 
     const started = await handler('logs', { limit: 10 }, signal, owner)
     assert.equal(started.ok, true)
     assert.equal(started.value.entries[0].event, 'plugin.started')
-    assert.equal(started.value.entries[0].version, '1.3.2')
+    assert.equal(started.value.entries[0].version, '1.3.3')
     assert.equal(started.value.maxBytes, 512 * 1024)
 
     const event = await handler('clientEvent', {
@@ -183,6 +183,43 @@ test('owner RPC exposes sanitized logs and accepts client diagnostics only from 
   } finally {
     if (previousHome === undefined) delete process.env.DSH_HOME
     else process.env.DSH_HOME = previousHome
+    await new Promise(resolve => setTimeout(resolve, 150))
+    rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 })
+  }
+})
+
+test('stale-while-revalidate returns the cached price first and marks stale for background warming', async () => {
+  const dir = tempDir()
+  try {
+    const root = join(dir, 'sessions')
+    const sessionId = 'warm-session'
+    const sessionDir = join(root, 'ws', sessionId)
+    mkdirSync(sessionDir, { recursive: true })
+    const file = join(sessionDir, 'session.v4.jsonl.zstd')
+    const event = (turn, input, output) => JSON.stringify({
+      type: 'assistant/message', time: Date.parse('2026-12-22T03:00:00.000Z'),
+      data: { turn, usage: { inputTokens: input, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: output }, message: { source: { model: 'deepseek-flash' } } },
+    }) + '\n'
+    writeFileSync(file, zstdCompressSync(Buffer.from(event(1, 1000, 500))))
+    const cacheFile = join(dir, 'cache.json')
+    const first = new UsageCostLedger({ sessionsRoot: root, cacheFile, saveDelayMs: 20 })
+    const initial = await first.compute([{ id: sessionId, tokens: 1500 }], Date.parse('2026-12-22T04:00:00.000Z'))
+    assert.equal(initial.stale, 0)
+    await first.dispose()
+
+    appendFileSync(file, zstdCompressSync(Buffer.from(event(2, 3000, 1000))))
+    const cachedLedger = new UsageCostLedger({ sessionsRoot: root, cacheFile, saveDelayMs: 20 })
+    const quick = await cachedLedger.compute([{ id: sessionId, tokens: 5500 }], Date.parse('2026-12-22T04:00:00.000Z'), { preferCache: true })
+    assert.equal(quick.stale, 1)
+    assert.equal(quick.sessions[sessionId].tokens, 1500)
+    assert.equal(quick.sessions[sessionId].calls, 1)
+
+    const refreshed = await cachedLedger.compute([{ id: sessionId, tokens: 5500 }], Date.parse('2026-12-22T04:00:00.000Z'))
+    assert.equal(refreshed.stale, 0)
+    assert.equal(refreshed.sessions[sessionId].tokens, 5500)
+    assert.equal(refreshed.sessions[sessionId].calls, 2)
+    await cachedLedger.dispose()
+  } finally {
     rmSync(dir, { recursive: true, force: true })
   }
 })

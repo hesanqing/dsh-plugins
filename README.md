@@ -11,7 +11,7 @@
 
 | 插件 | 一句话 | 版本 | 亮点 |
 |---|---|---:|---|
-| [Token 账本](plugins/dsh-token-ledger) | 把 DeepSeek Harness 的花费看清楚 | 1.3.2 | 侧栏余额 / 本会话与全部对话费用 / 本日费用；本日 API 小时曲线；**每条回复后的估算费用、增量账本、本地运行日志与启动失败自动重试** |
+| [Token 账本](plugins/dsh-token-ledger) | 把 DeepSeek Harness 的花费看清楚 | 1.3.3 | 侧栏余额 / 本会话与全部对话费用 / 本日费用；本日 API 小时曲线；**每条回复后的估算费用、增量账本、先显缓存后台分批更新、本地运行日志与自动重试** |
 | [GitHub 双星榜](plugins/dsh-github-star-boards) | 在 DSH 里逛 GitHub 高星项目 | 2.3.0 | 「DSH 星榜」发现生态插件，「总榜」浏览全站高星项目；每榜最多 1,000 条、100 条一页，手动刷新后离线可看 |
 | [大肥鱼桌宠总控 × Skill 雷达](plugins/dsh-pet-skill-console) | 一个页面管桌宠、找 Skill | 1.1.0 | 一个开关只留一只网页端大肥鱼或全部隐藏；搜索当前会话可调用的 Skills；未装 dsh-pet 也能单独用 Skill 库 |
 | [峰谷省流提醒](plugins/dsh-peak-hour-reminder) | 高峰期第一次发消息时提醒你省 Token | 1.1.0 | 每个高峰日只提醒一次：当前单价是空闲时段的 2 倍；文案可改、可预览、可关闭，纯本地运行 |
@@ -30,7 +30,7 @@
 
 ```text
 # 1. Token 账本：看用量、费用、小时曲线、每轮回复费用与运行日志
-git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.3.2&path:/plugins/dsh-token-ledger
+git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.3.3&path:/plugins/dsh-token-ledger
 
 # 2. GitHub 双星榜：DSH 星榜 + 全 GitHub 总榜
 git+https://github.com/hesanqing/dsh-plugins.git#github-star-boards-v2.3.0&path:/plugins/dsh-github-star-boards
@@ -47,7 +47,7 @@ git+https://github.com/hesanqing/dsh-plugins.git#peak-hour-reminder-v1.1.0&path:
 ### 用 DSH CLI 安装
 
 ```powershell
-dsh plugin --profile desktop add "git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.3.2&path:/plugins/dsh-token-ledger"
+dsh plugin --profile desktop add "git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.3.3&path:/plugins/dsh-token-ledger"
 ```
 
 其他三个把 `#` 后面的标签和 `path` 换成上面对应的地址即可。PowerShell 里要用双引号包住整段地址，因为里面有 `&`。
@@ -68,7 +68,8 @@ dsh plugin --profile desktop add "git+https://github.com/hesanqing/dsh-plugins.g
 - 点「本日api曲线」打开按北京时间小时汇总的当日费用曲线，橙色区域标出工作日高峰时段。
 - 每条已完成的助手回复底部，在原生「用量 … tok」旁边追加「费用 ≈ ¥…」，按该轮每条模型调用的实际时间与模型（Flash / Pro）估算。
 - 本日数据在北京时间 00:00 自动切到新一天。余额不可用时仍显示本地费用。
-- **增量账本与持久缓存**：只解压会话日志新增的完整 Zstandard 帧，按会话、轮次和北京时间自然日累计；重启后校验本机缓存即可，不再每次从零重读全部历史。
+- **增量账本与持久缓存**：只解压会话日志新增的完整 Zstandard 帧，按会话、轮次和北京时间自然日累计；缓存读取约几十毫秒，后台扫描文件路径不阻塞首屏。
+- **先显示缓存，再慢慢补新账**：已有缓存时立即显示上次估算，不同步等待全部历史更新；后台每次最多处理 4 个待更新会话、批间隔 120ms，更新完成后下一次刷新替换成新值。浏览器的费用请求合并为最多每 30 秒一次，首次打开约 250ms 后取缓存。
 - **启动自愈**：首次定价请求若遇到 Host RPC 尚未就绪或暂时返回空结果，前端每 5 秒重试并在日志里记录 `ui.ledger.waiting_for_host`；不再永久停在“计算中…”。
 - **运行日志**：侧栏「日志」显示最近 80 条运行记录，启动、缓存命中/保存、增量读取、重建、耗时与告警错误；本机 `$DSH_HOME/storages/usage-cost-267890ed.log` 为 JSON Lines 日志，达到 512 KB 自动轮转保留一份 `.log.1`。日志只含事件、计数、耗时和脱敏错误类型，不记录对话正文、余额、凭据或原始会话 ID。
 - 读取本机会话日志、写本机缓存和诊断日志；不调用模型、不调用外部 API、不上传数据。费用为估算值，实际以 DeepSeek 账单为准。

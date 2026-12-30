@@ -107,7 +107,7 @@ export const inject = ['sessionProjections']
 
 /** Owner-only RPC: replay recorded assistant messages at their own timestamp. */
 export const COST_CHANNEL = '/dsh-usage-cost-267890ed'
-export const PLUGIN_VERSION = '1.3.2'
+export const PLUGIN_VERSION = '1.3.3'
 
 /**
  * Register the usage-span projection for the lifetime of this plugin fiber.
@@ -137,6 +137,36 @@ export async function apply(ctx) {
     const run = tail.then(task, task)
     tail = run.catch(() => {})
     return run
+  }
+
+  // Stale-while-revalidate warmer: never make the panel wait for a large
+  // overnight history catch-up. At most four sessions are decoded per turn,
+  // with a short yield between batches so the Host event loop stays responsive.
+  let warmQueue = []
+  let warmBusy = false
+  let warmTimer = null
+  function pumpWarmQueue() {
+    warmTimer = null
+    if (warmBusy) return
+    const batch = warmQueue.splice(0, 4)
+    if (batch.length === 0) return
+    warmBusy = true
+    serialized(() => ledger.compute(batch)).catch((error) => {
+      log.warn('ledger.warm_batch_failed', describeLogError(error))
+    }).finally(() => {
+      warmBusy = false
+      if (warmQueue.length > 0 && warmTimer === null) warmTimer = setTimeout(pumpWarmQueue, 120)
+      if (typeof warmTimer?.unref === 'function') warmTimer.unref()
+    })
+  }
+  function scheduleWarmRefresh(requested) {
+    if (warmBusy || warmQueue.length > 0) return
+    warmQueue = requested.slice()
+    if (warmQueue.length > 0 && warmTimer === null) {
+      warmTimer = setTimeout(pumpWarmQueue, 180)
+      if (typeof warmTimer?.unref === 'function') warmTimer.unref()
+      log.info('ledger.warm_scheduled', { sessions: warmQueue.length, batchSize: 4, yieldMs: 120 })
+    }
   }
 
   ctx.inject(['connection'], (scope) => {
@@ -191,13 +221,14 @@ export async function apply(ctx) {
       const rpcStartedAt = Date.now()
       let full
       try {
-        full = await serialized(() => ledger.compute(requested))
+        full = await serialized(() => ledger.compute(requested, Date.now(), { preferCache: true }))
       } catch (error) {
         log.error('rpc.failed', { endpoint: 'costs', ...describeLogError(error) })
         return { ok: false, error: { code: 'internal', message: 'Could not price the usage ledger.' } }
       }
       const rpcMs = Date.now() - rpcStartedAt
       if (rpcMs >= 250) log.info('rpc.slow', { endpoint: 'costs', requested: requested.length, durationMs: rpcMs })
+      if (full.stale > 0) scheduleWarmRefresh(requested)
       const sessions = {}
       for (const [id, value] of Object.entries(full.sessions)) {
         const { turns: _turnCosts, ...summary } = value
