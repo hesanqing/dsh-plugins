@@ -11,7 +11,7 @@
 
 | 插件 | 一句话 | 版本 | 亮点 |
 |---|---|---:|---|
-| [Token 账本](plugins/dsh-token-ledger) | 把 DeepSeek Harness 的花费看清楚 | 1.3.3 | 侧栏余额 / 本会话与全部对话费用 / 本日费用；本日 API 小时曲线；**每条回复后的估算费用、增量账本、先显缓存后台分批更新、本地运行日志与自动重试** |
+| [Token 账本](plugins/dsh-token-ledger) | 把 DeepSeek Harness 的花费看清楚 | 1.3.4 | 侧栏余额 / 本会话与全部对话费用 / 本日费用；本日 API 小时曲线；**每条回复后的估算费用、增量账本、先显缓存后台分批更新、本地运行日志、RPC 延迟注册重试** |
 | [GitHub 双星榜](plugins/dsh-github-star-boards) | 在 DSH 里逛 GitHub 高星项目 | 2.3.0 | 「DSH 星榜」发现生态插件，「总榜」浏览全站高星项目；每榜最多 1,000 条、100 条一页，手动刷新后离线可看 |
 | [大肥鱼桌宠总控 × Skill 雷达](plugins/dsh-pet-skill-console) | 一个页面管桌宠、找 Skill | 1.1.0 | 一个开关只留一只网页端大肥鱼或全部隐藏；搜索当前会话可调用的 Skills；未装 dsh-pet 也能单独用 Skill 库 |
 | [峰谷省流提醒](plugins/dsh-peak-hour-reminder) | 高峰期第一次发消息时提醒你省 Token | 1.1.0 | 每个高峰日只提醒一次：当前单价是空闲时段的 2 倍；文案可改、可预览、可关闭，纯本地运行 |
@@ -30,7 +30,7 @@
 
 ```text
 # 1. Token 账本：看用量、费用、小时曲线、每轮回复费用与运行日志
-git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.3.3&path:/plugins/dsh-token-ledger
+git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.3.4&path:/plugins/dsh-token-ledger
 
 # 2. GitHub 双星榜：DSH 星榜 + 全 GitHub 总榜
 git+https://github.com/hesanqing/dsh-plugins.git#github-star-boards-v2.3.0&path:/plugins/dsh-github-star-boards
@@ -47,7 +47,7 @@ git+https://github.com/hesanqing/dsh-plugins.git#peak-hour-reminder-v1.1.0&path:
 ### 用 DSH CLI 安装
 
 ```powershell
-dsh plugin --profile desktop add "git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.3.3&path:/plugins/dsh-token-ledger"
+dsh plugin --profile desktop add "git+https://github.com/hesanqing/dsh-plugins.git#token-ledger-v1.3.4&path:/plugins/dsh-token-ledger"
 ```
 
 其他三个把 `#` 后面的标签和 `path` 换成上面对应的地址即可。PowerShell 里要用双引号包住整段地址，因为里面有 `&`。

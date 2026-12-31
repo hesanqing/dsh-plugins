@@ -35,7 +35,7 @@ test('log fields are scalar-only and errors never serialize raw file paths', asy
     const file = join(dir, 'usage.log')
     const log = new UsageLog({ file, now: () => Date.parse('2026-12-29T04:00:00.000Z') })
     log.info('plugin.started', {
-      version: '1.3.3',
+      version: '1.3.4',
       path: 'C:\\Users\\PrivateName\\secret\\file.txt',
       nested: { password: 'must-not-appear' },
     })
@@ -47,7 +47,7 @@ test('log fields are scalar-only and errors never serialize raw file paths', asy
     const entries = lines(file)
     assert.equal(entries.length, 2)
     assert.deepEqual(entries[0], {
-      time: '2026-12-29T04:00:00.000Z', level: 'info', event: 'plugin.started', version: '1.3.3', path: '<path>',
+      time: '2026-12-29T04:00:00.000Z', level: 'info', event: 'plugin.started', version: '1.3.4', path: '<path>',
     })
     assert.equal(entries[1].level, 'warn')
     assert.equal(entries[1].errorCode, 'ENOENT')
@@ -163,7 +163,7 @@ test('owner RPC exposes sanitized logs and accepts client diagnostics only from 
     const started = await handler('logs', { limit: 10 }, signal, owner)
     assert.equal(started.ok, true)
     assert.equal(started.value.entries[0].event, 'plugin.started')
-    assert.equal(started.value.entries[0].version, '1.3.3')
+    assert.equal(started.value.entries[0].version, '1.3.4')
     assert.equal(started.value.maxBytes, 512 * 1024)
 
     const event = await handler('clientEvent', {

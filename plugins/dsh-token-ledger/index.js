@@ -107,7 +107,7 @@ export const inject = ['sessionProjections']
 
 /** Owner-only RPC: replay recorded assistant messages at their own timestamp. */
 export const COST_CHANNEL = '/dsh-usage-cost-267890ed'
-export const PLUGIN_VERSION = '1.3.3'
+export const PLUGIN_VERSION = '1.3.4'
 
 /**
  * Register the usage-span projection for the lifetime of this plugin fiber.
@@ -123,8 +123,13 @@ export async function apply(ctx) {
   const log = new UsageLog()
   const ledger = new UsageCostLedger({ log })
   log.info('plugin.started', { version: PLUGIN_VERSION, node: process.versions.node })
+  let stopRpcRetry = false
+  let rpcRetryTimer = null
   if (typeof ctx.effect === 'function') {
     ctx.effect(() => () => {
+      stopRpcRetry = true
+      if (rpcRetryTimer !== null) clearTimeout(rpcRetryTimer)
+      rpcRetryTimer = null
       Promise.resolve().then(async () => {
         await ledger.dispose()
         log.info('plugin.stopped')
@@ -170,8 +175,23 @@ export async function apply(ctx) {
   }
 
   ctx.inject(['connection'], (scope) => {
-    log.info('rpc.registering', { channel: COST_CHANNEL })
-    scope.connection.rpc.handle(COST_CHANNEL, async (endpoint, payload, signal, peer) => {
+    let attempts = 0
+    const retryRegistration = () => {
+      if (stopRpcRetry || attempts >= 40) {
+        if (!stopRpcRetry) log.error('rpc.registration_stopped', { channel: COST_CHANNEL, attempts })
+        return
+      }
+      attempts += 1
+      const rpc = scope.connection?.rpc
+      if (rpc === undefined || rpc === null || typeof rpc.handle !== 'function') {
+        if (attempts === 1 || attempts % 10 === 0) log.warn('rpc.waiting_for_service', { attempt: attempts })
+        rpcRetryTimer = setTimeout(retryRegistration, Math.min(2000, 250 * attempts))
+        if (typeof rpcRetryTimer?.unref === 'function') rpcRetryTimer.unref()
+        return
+      }
+      try {
+        log.info('rpc.registering', { channel: COST_CHANNEL, attempt: attempts })
+        rpc.handle(COST_CHANNEL, async (endpoint, payload, signal, peer) => {
       if (typeof peer !== 'object' || peer === null || typeof peer.principal !== 'object'
         || peer.principal === null || peer.principal.kind !== 'owner') {
         return { ok: false, error: { code: 'forbidden', message: 'Only the local owner can read the cost ledger.' } }
@@ -235,7 +255,14 @@ export async function apply(ctx) {
         sessions[id] = summary
       }
       return { ok: true, value: { at: full.at, sessions, total: full.total } }
-    })
-    log.info('rpc.registered', { channel: COST_CHANNEL })
+        })
+        log.info('rpc.registered', { channel: COST_CHANNEL, attempt: attempts })
+      } catch (error) {
+        log.warn('rpc.register_failed', { attempt: attempts, ...describeLogError(error) })
+        rpcRetryTimer = setTimeout(retryRegistration, Math.min(2000, 250 * attempts))
+        if (typeof rpcRetryTimer?.unref === 'function') rpcRetryTimer.unref()
+      }
+    }
+    retryRegistration()
   })
 }
